@@ -2,57 +2,40 @@ const { expressjwt: jwt } = require('express-jwt');
 
 function authJwt() {
     const secret = process.env.JWT_SECRET;
-    const api = process.env.API_URL;
+    const api = process.env.API_URL || '/api/v1';
     return jwt({
         secret,
         algorithms: ['HS256'],
         isRevoked: isRevoked
     }).unless({
         path: [
-            { url: /\/api\/v1\/products(.*)/, methods: ['GET', 'OPTIONS'] },
-            { url: /\/api\/v1\/brands(.*)/, methods: ['GET', 'OPTIONS'] },
-            { url: /\/api\/v1\/categories(.*)/, methods: ['GET', 'OPTIONS'] },
-            '/api/v1/users/login',
-            '/api/v1/users/register'
+            { url: new RegExp(`${api}/products(.*)`), methods: ['GET', 'OPTIONS'] },
+            { url: new RegExp(`${api}/brands(.*)`), methods: ['GET', 'OPTIONS'] },
+            { url: new RegExp(`${api}/categories(.*)`), methods: ['GET', 'OPTIONS'] },
+            { url: new RegExp(`${api}/intelligence(.*)`), methods: ['GET', 'POST', 'OPTIONS'] },
+            { url: new RegExp(`${api}/chat(.*)`), methods: ['POST', 'OPTIONS'] },
+            { url: new RegExp(`${api}/feedback(.*)`), methods: ['POST', 'GET', 'OPTIONS'] },
+            `${api}/users/login`,
+            `${api}/users/register`,
+            `${api}/users/register-brand`,
+            { url: /\/uploads(.*)/, methods: ['GET', 'OPTIONS'] },
+            { url: /\/create-checkout-session/, methods: ['POST', 'OPTIONS'] },
+            { url: /\/cash-order/, methods: ['POST', 'OPTIONS'] },
+            { url: /\/wishlist-cash-order/, methods: ['POST', 'OPTIONS'] },
+            { url: /^\/$/, methods: ['GET'] },
         ]
     });
 }
 
-async function isRevoked(req, payload, done) {
-    try {
-        console.log("========================================");
-        console.log("🚀 Checking JWT Revocation...");
-        console.log("🔹 Incoming Request:", req.method, req.originalUrl);
-        console.log("🔹 JWT Payload:", JSON.stringify(payload, null, 2));
-
-        // Ensure payload exists and has a role
-        if (!payload) {
-            console.log("❌ No payload found. Revoking access.");
-            return done(null, true);
-        }
-
-        if (!payload.payload || !payload.payload.role) {
-            console.log("❌ No role found in payload. Revoking access.");
-            return done(null, true);
-        }
-
-        console.log("✅ Role found in payload:", payload.payload.role);
-
-        // Allow access for "user" and "brand"
-        if (payload.payload.role === "user" || payload.payload.role === "brand") {
-            console.log("✅ Access granted for role:", payload.payload.role);
-            return done(null, false);
-        }
-
-        console.log("❌ Unknown role detected. Revoking access.");
-        return done(null, true);
-    } catch (error) {
-        console.error("🔥 Error in isRevoked:", error);
-        return done(null, true);
-    } finally {
-        console.log("========================================");
-    }
+/**
+ * express-jwt v8 passes token payload as req.auth; isRevoked gets (req, token)
+ * where token.payload holds { userId, role }.
+ */
+async function isRevoked(req, token) {
+    const payload = token?.payload || token;
+    if (!payload?.role) return true;
+    // Do not revoke valid signed tokens; role checks happen in route middleware
+    return false;
 }
-
 
 module.exports = authJwt;

@@ -1,4 +1,5 @@
 const Recommendation = require('../models/Recommendation');
+const Product = require('../models/Product');
 
 // Create a new recommendation
 const createRecommendation = async (req, res) => {

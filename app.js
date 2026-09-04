@@ -31,7 +31,7 @@ app.use(bodyParser.json());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(morgan('tiny'));
-// app.use(authJwt()); // Uncomment when enabling JWT auth
+app.use(authJwt());
 app.use(errorhandler);
 
 // Serve static image uploads

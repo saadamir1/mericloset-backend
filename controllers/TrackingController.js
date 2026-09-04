@@ -5,7 +5,15 @@ const User = require('../models/User');
 
 // Create a new tracking record
 const createTracking = async (req, res) => {
-  const { userId, productId, actionType, sessionId, device } = req.body;
+  const userId = req.body.userId || req.body.user;
+  const productId = req.body.productId || req.body.product;
+  const actionType = req.body.actionType || req.body.actions?.[0]?.actionType || 'viewed';
+  const sessionId = req.body.sessionId;
+  const device = req.body.device || 'web';
+
+  if (!userId || !productId) {
+    return res.status(400).json({ message: 'userId and productId are required' });
+  }
 
   try {
     const tracking = new Tracking({
@@ -123,9 +131,9 @@ const recommendProducts = async (userId) => {
     const user = await User.findById(userId);
     console.log("User found:", user);
 
-    if (!user || user.role !== 'customer') {
+    if (!user || user.role !== 'user') {
       console.warn("User is not eligible for recommendations.");
-      throw new Error('Recommendations are only available for customers');
+      throw new Error('Recommendations are only available for shoppers');
     }
 
     const userTracking = await Tracking.find({ user: userId });

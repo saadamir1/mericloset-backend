@@ -1,9 +1,7 @@
 const express = require('express');
-const axios = require('axios');
 const router = express.Router();
-const Product = require('../models/Product'); 
-
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const Product = require('../models/Product');
+const { escapeRegex, callGemini } = require('../services/intelligenceEngine');
 
 router.post('/', async (req, res) => {
   const { message } = req.body;
@@ -13,78 +11,60 @@ router.post('/', async (req, res) => {
   }
 
   try {
-    // 🔍 Keyword-based filtering
-    const lowerMsg = message.toLowerCase();
-    const filter = {};
+    const tokens = String(message)
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((t) => t.length > 2)
+      .slice(0, 5);
+    const or = tokens.flatMap((t) => {
+      const re = new RegExp(escapeRegex(t), 'i');
+      return [{ title: re }, { description: re }, { tags: re }, { occasion: re }];
+    });
 
-    if (lowerMsg.includes('shalwar')) {
-      filter.title = /shalwar/i;
-    } else if (lowerMsg.includes('kurti')) {
-      filter.title = /kurti/i;
-    } else if (lowerMsg.includes('eid')) {
-      filter.title = /eid/i;
-    } else if (lowerMsg.includes('sherwani')) {
-      filter.title = /sherwani/i;
-    } else if (lowerMsg.includes('junaid') || lowerMsg.includes('jj') || lowerMsg.includes('jamshed')) {
-      filter.brand = /junaid jamshed/i;
+    let products = or.length
+      ? await Product.find({ $or: or }).limit(5)
+      : await Product.find().sort({ popularityIndex: -1 }).limit(5);
+
+    if (!products.length) {
+      products = await Product.find().limit(5);
     }
-
-    // 🛒 Get matching products
-    const products = await Product.find(filter).limit(5);
 
     if (!products.length) {
       return res.status(200).json({
-        reply: "Sorry, I couldn't find any matching products. You can browse more at https://mericloset.vercel.app"
+        reply: 'Catalog is empty right now. Add products, then ask Milo again.',
       });
     }
 
-    // 🧠 Format the product list for Gemini
-    const productList = products.map((p, i) => {
-      return `${i + 1}. <strong>${p.title}</strong> (Brand: ${p.brand})<br/>
-       Description: ${p.description}<br/>
+    const productList = products
+      .map((p, i) => {
+        return `${i + 1}. <strong>${p.title}</strong><br/>
+       Description: ${p.description || '—'}<br/>
        Price: ${p.price} PKR<br/>
        Image: ${
          p.images && p.images[0]
            ? `<img src="${p.images[0]}" alt="${p.title}" style="max-width: 100px;" />`
            : 'Image not available'
        }`;
-    }).join('<br/><br/>');
+      })
+      .join('<br/><br/>');
 
-    const prompt = `
-You are a detailed and pakistan which speaks both urdu and english  and helpful shopping assistant for MeriCloset, an online store for traditional and stylish South Asian fashion.
-
-Here are some matching products from our inventory:
-
+    const gemini = await callGemini(
+      `You are Milo, MeriCloset AI stylist (Urdu + English). Be warm and practical.
+Inventory:
 ${productList}
-
-Respond to the user’s message in full, with helpful, engaging, and complete sentences. Mention product names, prices, and descriptions where useful. Include image too.
-
 User: "${message}"
-`;
-
-    const response = await axios.post(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`,
-      {
-        contents: [{ parts: [{ text: prompt }] }], 
-        generationConfig: {
-          maxOutputTokens: 2048, // Extend output length
-          temperature: 0.7,
-          topK: 40,
-          topP: 0.95,
-          stopSequences: []
-        }
-      },
-      {
-        headers: { 'Content-Type': 'application/json' }
-      }
+Reply with helpful styling advice and mention products.`,
+      { maxTokens: 1200 },
     );
 
-    const reply = response.data.candidates[0].content.parts[0].text;
-    res.status(200).json({ reply });
-
+    res.json({
+      reply: gemini?.text || `Here are looks that match “${message}”:<br/><br/>${productList}`,
+      model: gemini?.model || null,
+      products,
+    });
   } catch (error) {
-    console.error('Gemini API error:', error.response?.data || error.message);
-    res.status(500).json({ error: 'Failed to get response from Gemini API' });
+    console.error('Chatbot error:', error?.response?.data || error.message);
+    res.status(500).json({ error: 'Stylist is busy. Try again in a moment.' });
   }
 });
 

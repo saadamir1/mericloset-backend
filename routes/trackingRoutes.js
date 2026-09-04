@@ -11,7 +11,6 @@ const {
 
 const Tracking = require('../models/Tracking');
 
-// Get all tracking records
 router.get('/', async (req, res) => {
     try {
         const trackingRecords = await Tracking.find().populate('user product');
@@ -22,25 +21,13 @@ router.get('/', async (req, res) => {
     }
 });
 
-// Create a new tracking record
 router.post('/', createTracking);
 
-// Get tracking records for a specific user
 router.get('/user/:userId', getUserTracking);
 
-// Get a specific tracking record
-router.get('/:trackingId', getTrackingById);
-
-// Update a tracking record
-router.put('/:trackingId', updateTracking);
-
-// Delete a tracking record
-router.delete('/:trackingId', deleteTracking);
-
-// Get product recommendations
+// Must be before /:trackingId
 router.get('/recommendations/:userId', async (req, res) => {
     const { userId } = req.params;
-
     try {
         const recommendedProducts = await recommendProducts(userId);
         res.status(200).json(recommendedProducts);
@@ -49,5 +36,9 @@ router.get('/recommendations/:userId', async (req, res) => {
         res.status(500).json({ message: 'Error fetching recommendations' });
     }
 });
+
+router.get('/:trackingId', getTrackingById);
+router.put('/:trackingId', updateTracking);
+router.delete('/:trackingId', deleteTracking);
 
 module.exports = router;
