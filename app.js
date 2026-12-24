@@ -11,22 +11,18 @@ const path = require('path');
 
 const app = express();
 
-// Custom Middleware & Helpers
 const errorHandler = require('./middleware/errorHandler');
 const routes = require('./routes/index');
 const authJwt = require('./helpers/jwt');
 const errorhandler = require('./helpers/error-handler');
-const imageUploadRoutes = require('./routes/imageUploadRoutes');
-const stripeRoutes = require('./routes/stripeRoutes');      // ✅ Stripe checkout
-const cashOrderRoutes = require('./routes/cashOrderRoutes'); // ✅ COD orders
+const stripeRoutes = require('./routes/stripeRoutes');
+const cashOrderRoutes = require('./routes/cashOrderRoutes');
+const { connectDatabase } = require('./db');
+const { seedIfEmpty } = require('./scripts/seedDemo');
 
-// Environment Variables
-const corsOrigin = process.env.CORS_ORIGIN || '*';
 const api = process.env.API_URL || '/api/v1';
 const PORT = process.env.PORT || 3000;
 
-// Middleware
-//app.use(cors({ origin: corsOrigin }));
 app.use(cors());
 app.use(bodyParser.json());
 app.use(express.json());
@@ -35,28 +31,49 @@ app.use(morgan('tiny'));
 app.use(authJwt());
 app.use(errorhandler);
 
-// Serve static image uploads
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Connect to MongoDB
-mongoose.connect(process.env.CONNECTION_STRING)
-  .then(() => console.log('✅ Database connection successful!'))
-  .catch((err) => console.error('❌ Database connection failed:', err));
-
-// Health Check Route
-app.get('/', (req, res) => {
-  res.send('🎉 MeriCloset backend is live and connected!');
+app.get('/', (_req, res) => {
+  const dbUp = mongoose.connection.readyState === 1;
+  res.status(dbUp ? 200 : 503).json({
+    ok: dbUp,
+    service: 'mericloset-backend',
+    db: dbUp ? 'connected' : 'down',
+    mode: app.locals.dbMode || 'unknown',
+  });
 });
 
-// API Routes
-app.use(api, routes);
-app.use('/', stripeRoutes);       // Stripe Checkout
-app.use('/', cashOrderRoutes);    // Cash On Delivery Order Saving
+app.get('/health', (_req, res) => {
+  const dbUp = mongoose.connection.readyState === 1;
+  res.status(dbUp ? 200 : 503).json({
+    ok: dbUp,
+    db: dbUp ? 'connected' : 'down',
+    mode: app.locals.dbMode || 'unknown',
+  });
+});
 
-// Global Error Handler
+app.use(api, routes);
+app.use('/', stripeRoutes);
+app.use('/', cashOrderRoutes);
+
 app.use(errorHandler);
 
-// Start Server
-app.listen(PORT, () => {
-  console.log(`🚀 Server is running on http://localhost:${PORT}`);
-});
+async function start() {
+  const db = await connectDatabase();
+  app.locals.dbMode = db.mode;
+  if (process.env.DEMO_SEED !== '0') {
+    await seedIfEmpty();
+  }
+  app.listen(PORT, () => {
+    console.log(`MeriCloset backend on http://localhost:${PORT} (${db.mode})`);
+  });
+}
+
+if (require.main === module) {
+  start().catch((err) => {
+    console.error('Failed to start backend:', err);
+    process.exit(1);
+  });
+}
+
+module.exports = app;

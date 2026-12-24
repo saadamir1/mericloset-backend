@@ -73,13 +73,13 @@ const getAllProducts = async (req, res) => {
   else if (maxPrice) filter.price = { $lte: maxPrice };
 
   switch (sortOrder) {
-    case "name": sort = { name: 1 }; break;
-    case "-name": sort = { name: -1 }; break;
+    case "name": sort = { title: 1 }; break;
+    case "-name": sort = { title: -1 }; break;
     case "price": sort = { price: 1 }; break;
     case "-price": sort = { price: -1 }; break;
     case "-added": sort = { createdAt: -1 }; break;
-    case "-rating": sort = { rating: -1 }; break;
-    case "-metacritic": sort = { popularity: -1 }; break;
+    case "-rating": sort = { popularityIndex: -1 }; break;
+    case "-metacritic": sort = { popularityIndex: -1 }; break;
     default: sort = {};
   }
 

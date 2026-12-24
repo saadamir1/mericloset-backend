@@ -23,6 +23,7 @@ function authJwt() {
             { url: /\/cash-order/, methods: ['POST', 'OPTIONS'] },
             { url: /\/wishlist-cash-order/, methods: ['POST', 'OPTIONS'] },
             { url: /^\/$/, methods: ['GET'] },
+            { url: /^\/health$/, methods: ['GET'] },
         ]
     });
 }

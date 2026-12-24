@@ -1,0 +1,241 @@
+/**
+ * Local demo catalog. Safe to re-run: upserts by slug/email, does not wipe other data.
+ */
+const fs = require('fs');
+const path = require('path');
+const bcrypt = require('bcryptjs');
+const Category = require('../models/Category');
+const Brand = require('../models/Brand');
+const Product = require('../models/Product');
+const User = require('../models/User');
+const Profile = require('../models/Profile');
+const Tracking = require('../models/Tracking');
+const Favorite = require('../models/Favorite');
+const Closet = require('../models/Closet');
+const ClosetItem = require('../models/ClosetItem');
+
+const UPLOAD_DIR = path.join(__dirname, '..', 'uploads', 'seed');
+
+const BRANDS = [
+  { name: 'Khaadi', slug: 'khaadi', description: 'Lawn and ready-to-wear' },
+  { name: 'J.', slug: 'j-dot', description: 'Festive and everyday eastern wear' },
+  { name: 'Sapphire', slug: 'sapphire', description: 'Unstitched and pret' },
+  { name: 'Gul Ahmed', slug: 'gul-ahmed', description: 'Lawn classics' },
+  { name: 'Outfitters', slug: 'outfitters', description: 'Casual western and footwear' },
+];
+
+const CATEGORIES = ['Unstitched', 'Ready to wear', 'Menswear', 'Footwear', 'Accessories'];
+
+const PRODUCTS = [
+  { title: 'Sage embroidered lawn kurta', brand: 'Khaadi', category: 'Unstitched', colors: ['Green', 'Sage'], material: 'Lawn', occasion: 'Casual', price: 4290, tags: ['lawn', 'kurta', 'summer'], popularityIndex: 18, hue: '#7aa88a' },
+  { title: 'Ivory chikankari lawn suit', brand: 'Khaadi', category: 'Unstitched', colors: ['White', 'Ivory'], material: 'Lawn', occasion: 'Casual', price: 5190, tags: ['lawn', 'chikankari'], popularityIndex: 16, hue: '#efe8d8' },
+  { title: 'Maroon festive angrakha', brand: 'J.', category: 'Ready to wear', colors: ['Maroon'], material: 'Raw silk', occasion: 'Wedding', price: 9800, tags: ['angrakha', 'festive', 'wedding'], popularityIndex: 15, hue: '#7a2430' },
+  { title: 'Gold tissue festive kurta', brand: 'J.', category: 'Ready to wear', colors: ['Gold'], material: 'Tissue', occasion: 'Eid', price: 8600, tags: ['festive', 'eid', 'kurta'], popularityIndex: 14, hue: '#c4a15a' },
+  { title: 'Navy office cotton kurta', brand: 'Sapphire', category: 'Menswear', colors: ['Navy'], material: 'Cotton', occasion: 'Office', price: 3490, tags: ['kurta', 'cotton', 'office'], popularityIndex: 13, hue: '#243656' },
+  { title: 'Beige linen kurta', brand: 'Sapphire', category: 'Menswear', colors: ['Beige'], material: 'Linen', occasion: 'Casual', price: 3990, tags: ['linen', 'kurta'], popularityIndex: 11, hue: '#d8c7a4' },
+  { title: 'Printed lawn 3-piece teal', brand: 'Gul Ahmed', category: 'Unstitched', colors: ['Teal'], material: 'Lawn', occasion: 'Casual', price: 4590, tags: ['lawn', 'printed'], popularityIndex: 17, hue: '#0d9488' },
+  { title: 'Black lawn with white border', brand: 'Gul Ahmed', category: 'Unstitched', colors: ['Black', 'White'], material: 'Lawn', occasion: 'Casual', price: 3890, tags: ['lawn', 'contrast'], popularityIndex: 12, hue: '#1c1c1c' },
+  { title: 'Everyday black tee', brand: 'Outfitters', category: 'Ready to wear', colors: ['Black'], material: 'Cotton', occasion: 'Casual', price: 1790, tags: ['tee', 'casual'], popularityIndex: 20, hue: '#222222' },
+  { title: 'White oversized shirt', brand: 'Outfitters', category: 'Ready to wear', colors: ['White'], material: 'Cotton', occasion: 'Office', price: 2490, tags: ['shirt', 'office'], popularityIndex: 10, hue: '#f4f1ea' },
+  { title: 'Gold khussa pair', brand: 'Outfitters', category: 'Footwear', colors: ['Gold'], material: 'Leather', occasion: 'Wedding', price: 2890, tags: ['khussa', 'footwear'], popularityIndex: 9, hue: '#b8923a' },
+  { title: 'Tan leather loafers', brand: 'Outfitters', category: 'Footwear', colors: ['Tan', 'Brown'], material: 'Leather', occasion: 'Office', price: 4590, tags: ['loafers', 'footwear'], popularityIndex: 8, hue: '#8a5a32' },
+  { title: 'Emerald mehndi lehenga kurti', brand: 'J.', category: 'Ready to wear', colors: ['Green', 'Emerald'], material: 'Chiffon', occasion: 'Mehndi', price: 11200, tags: ['mehndi', 'festive'], popularityIndex: 13, hue: '#0f6b4c' },
+  { title: 'Blush formal straight pants', brand: 'Khaadi', category: 'Ready to wear', colors: ['Pink', 'Blush'], material: 'Cambric', occasion: 'Office', price: 3290, tags: ['pants', 'formal'], popularityIndex: 7, hue: '#e2b7b0' },
+  { title: 'Charcoal waistcoat', brand: 'Sapphire', category: 'Menswear', colors: ['Black', 'Charcoal'], material: 'Wash n wear', occasion: 'Wedding', price: 5490, tags: ['waistcoat', 'formal'], popularityIndex: 8, hue: '#3a3d44' },
+  { title: 'Mustard block-print kurta', brand: 'Gul Ahmed', category: 'Ready to wear', colors: ['Gold', 'Mustard'], material: 'Khaddar', occasion: 'Casual', price: 3790, tags: ['kurta', 'block-print'], popularityIndex: 9, hue: '#c4922a' },
+  { title: 'Pearl drop earrings', brand: 'Khaadi', category: 'Accessories', colors: ['White'], material: 'Alloy', occasion: 'Wedding', price: 1290, tags: ['earrings', 'accessory'], popularityIndex: 6, hue: '#ece6dc' },
+  { title: 'Woven tote bag', brand: 'Outfitters', category: 'Accessories', colors: ['Beige'], material: 'Canvas', occasion: 'Casual', price: 1990, tags: ['bag', 'accessory'], popularityIndex: 5, hue: '#cbb892' },
+  { title: 'Olive cargo trousers', brand: 'Outfitters', category: 'Menswear', colors: ['Green', 'Olive'], material: 'Cotton twill', occasion: 'Casual', price: 3190, tags: ['trousers', 'street'], popularityIndex: 7, hue: '#5c6840' },
+  { title: 'Crimson velvet shawl', brand: 'J.', category: 'Accessories', colors: ['Red', 'Maroon'], material: 'Velvet', occasion: 'Wedding', price: 4590, tags: ['shawl', 'festive'], popularityIndex: 6, hue: '#8b1e2d' },
+  { title: 'Sky blue cambric suit', brand: 'Sapphire', category: 'Unstitched', colors: ['Blue'], material: 'Cambric', occasion: 'Casual', price: 3690, tags: ['cambric', 'summer'], popularityIndex: 10, hue: '#7eafd4' },
+  { title: 'Chocolate khaddar kurta', brand: 'Gul Ahmed', category: 'Menswear', colors: ['Brown'], material: 'Khaddar', occasion: 'Casual', price: 3290, tags: ['khaddar', 'winter'], popularityIndex: 8, hue: '#5a3a28' },
+  { title: 'Mint lawn dupatta set', brand: 'Khaadi', category: 'Unstitched', colors: ['Green', 'Mint'], material: 'Lawn', occasion: 'Eid', price: 4890, tags: ['lawn', 'eid'], popularityIndex: 12, hue: '#9dcec0' },
+  { title: 'Ink blue denim jacket', brand: 'Outfitters', category: 'Ready to wear', colors: ['Navy', 'Blue'], material: 'Denim', occasion: 'Casual', price: 5290, tags: ['jacket', 'street'], popularityIndex: 9, hue: '#2a3f66' },
+];
+
+function slugify(title) {
+  return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+}
+
+function writeSvg(file, title, hue) {
+  const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 0 640 800">
+  <rect width="640" height="800" fill="${hue}"/>
+  <rect x="36" y="36" width="568" height="728" fill="none" stroke="#f6f4f1" stroke-width="3" opacity="0.55"/>
+  <text x="320" y="390" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#f6f4f1">${title.replace(/&/g, '&amp;')}</text>
+  <text x="320" y="430" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#f6f4f1" opacity="0.85">MeriCloset</text>
+</svg>`;
+  fs.writeFileSync(file, svg);
+}
+
+async function upsertUser({ email, password, role, firstName, lastName, prefs }) {
+  let user = await User.findOne({ email, role });
+  const passwordHash = await bcrypt.hash(password, 10);
+  if (!user) {
+    const profile = await Profile.create({
+      firstName,
+      lastName,
+      gender: '',
+      preferences: prefs || {},
+    });
+    user = await User.create({
+      username: email.split('@')[0],
+      email,
+      passwordHash,
+      role,
+      userProfile: role === 'user' ? profile._id : undefined,
+    });
+  }
+  return user;
+}
+
+async function seedDemo({ quiet = false } = {}) {
+  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+
+  const cats = {};
+  for (const name of CATEGORIES) {
+    cats[name] = await Category.findOneAndUpdate({ name }, { name }, { upsert: true, new: true });
+  }
+  for (const b of BRANDS) {
+    await Brand.findOneAndUpdate({ slug: b.slug }, b, { upsert: true, new: true });
+  }
+
+  const products = [];
+  for (const row of PRODUCTS) {
+    const slug = slugify(row.title);
+    const file = `${slug}.svg`;
+    writeSvg(path.join(UPLOAD_DIR, file), row.title, row.hue);
+    const payload = {
+      title: row.title,
+      brand: row.brand,
+      category: cats[row.category]._id,
+      sizes: ['S', 'M', 'L', 'XL'],
+      fitType: 'Regular Fit',
+      colors: row.colors,
+      material: row.material,
+      price: row.price,
+      stockStatus: 'In Stock',
+      images: [`/uploads/seed/${file}`],
+      occasion: row.occasion,
+      description: `${row.title} from ${row.brand}. ${row.material} for ${row.occasion.toLowerCase()} wear.`,
+      tags: row.tags,
+      popularityIndex: row.popularityIndex,
+    };
+    let doc = await Product.findOne({ title: row.title, brand: row.brand });
+    if (!doc) doc = await Product.create(payload);
+    else {
+      Object.assign(doc, payload);
+      await doc.save();
+    }
+    products.push(doc);
+  }
+
+  const nia = await upsertUser({
+    email: 'nia@demo.mericloset.local',
+    password: 'Demo123!',
+    role: 'user',
+    firstName: 'Nia',
+    lastName: 'Rahman',
+    prefs: { style: 'lawn', color: 'Green' },
+  });
+  const omar = await upsertUser({
+    email: 'omar@demo.mericloset.local',
+    password: 'Demo123!',
+    role: 'user',
+    firstName: 'Omar',
+    lastName: 'Khan',
+    prefs: { style: 'menswear', color: 'Navy' },
+  });
+  const sara = await upsertUser({
+    email: 'sara@demo.mericloset.local',
+    password: 'Demo123!',
+    role: 'user',
+    firstName: 'Sara',
+    lastName: 'Malik',
+    prefs: { style: 'festive', color: 'Maroon' },
+  });
+  await upsertUser({
+    email: 'admin@demo.mericloset.local',
+    password: 'Demo123!',
+    role: 'admin',
+    firstName: 'Admin',
+    lastName: 'Demo',
+  });
+
+  const byTitle = Object.fromEntries(products.map((p) => [p.title, p]));
+  const views = [
+    [nia, 'Sage embroidered lawn kurta'],
+    [nia, 'Ivory chikankari lawn suit'],
+    [nia, 'Printed lawn 3-piece teal'],
+    [nia, 'Mint lawn dupatta set'],
+    [sara, 'Sage embroidered lawn kurta'],
+    [sara, 'Ivory chikankari lawn suit'],
+    [sara, 'Maroon festive angrakha'],
+    [sara, 'Emerald mehndi lehenga kurti'],
+    [sara, 'Gold tissue festive kurta'],
+    [omar, 'Navy office cotton kurta'],
+    [omar, 'Beige linen kurta'],
+    [omar, 'Everyday black tee'],
+    [omar, 'Tan leather loafers'],
+    [omar, 'Charcoal waistcoat'],
+  ];
+
+  for (const [user, title] of views) {
+    const product = byTitle[title];
+    await Tracking.findOneAndUpdate(
+      { user: user._id, product: product._id },
+      {
+        user: user._id,
+        product: product._id,
+        viewedAt: new Date(),
+        actions: [{ actionType: 'viewed', timestamp: new Date() }],
+        device: 'web',
+      },
+      { upsert: true, new: true },
+    );
+  }
+
+  await Favorite.findOneAndUpdate(
+    { user: nia._id, product: byTitle['Sage embroidered lawn kurta']._id },
+    { user: nia._id, product: byTitle['Sage embroidered lawn kurta']._id },
+    { upsert: true },
+  );
+  await Favorite.findOneAndUpdate(
+    { user: sara._id, product: byTitle['Maroon festive angrakha']._id },
+    { user: sara._id, product: byTitle['Maroon festive angrakha']._id },
+    { upsert: true },
+  );
+
+  let closet = await Closet.findOne({ user: nia._id });
+  if (!closet) closet = await Closet.create({ user: nia._id, name: 'My closet' });
+  const closetProduct = byTitle['Ivory chikankari lawn suit'];
+  const existingItem = await ClosetItem.findOne({ closet: closet._id, product: closetProduct._id });
+  if (!existingItem) {
+    await ClosetItem.create({ closet: closet._id, product: closetProduct._id, customNotes: 'Eid lawn' });
+  }
+
+  if (!quiet) {
+    console.log(`Seeded ${products.length} products and demo users nia/omar/sara (password Demo123!).`);
+  }
+  return { products: products.length, niaId: String(nia._id) };
+}
+
+async function seedIfEmpty() {
+  const count = await Product.countDocuments();
+  if (count > 0) return { skipped: true, products: count };
+  return seedDemo({ quiet: false });
+}
+
+if (require.main === module) {
+  require('dotenv').config();
+  const { connectDatabase } = require('../db');
+  connectDatabase()
+    .then(() => seedDemo())
+    .then(() => process.exit(0))
+    .catch((err) => {
+      console.error(err);
+      process.exit(1);
+    });
+}
+
+module.exports = { seedDemo, seedIfEmpty, PRODUCTS };

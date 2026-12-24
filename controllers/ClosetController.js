@@ -4,7 +4,7 @@ const Closet = require('../models/Closet');
 const createCloset = async (req, res) => {
     const { userId } = req.body;
     try {
-        const closet = new Closet({ user: userId });
+        const closet = new Closet({ user: userId, name: req.body.name || 'My closet' });
         await closet.save();
         res.status(201).json(closet);
     } catch (error) {
@@ -32,11 +32,13 @@ const getUserCloset = async (req, res) => {
 const getClosetsByUserId = async (req, res) => {
     const { userId } = req.params; // Get userId from request parameters
     try {
-        const closets = await Closet.find({ user: userId }).populate('closetItems'); // Fetch all closets for the user and populate closetItems
-        if (!closets || closets.length === 0) {
-            return res.status(404).json({ message: 'No closets found for this user' });
-        }
-        res.status(200).json(closets); // Return the found closets
+        const closets = await Closet.find({ user: userId });
+        const ClosetItem = require('../models/ClosetItem');
+        const withItems = await Promise.all(closets.map(async (closet) => {
+            const items = await ClosetItem.find({ closet: closet._id }).populate('product');
+            return { ...closet.toJSON(), items };
+        }));
+        return res.status(200).json(withItems);
     } catch (error) {
         console.error('Error fetching closets by user ID:', error);
         res.status(500).json({ message: 'Error fetching closets' });

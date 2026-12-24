@@ -10,6 +10,9 @@ const {
 const router = express.Router();
 const multer = require('multer');
 const upload = multer({ dest: 'upload/' });
+const { requireRole } = require('../middleware/requireRole');
+
+router.use(requireRole('admin'));
 
 // Admin routes
 router.post('/brands', createBrandAdmin); // Admin create a new brand

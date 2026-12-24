@@ -5,7 +5,7 @@ const express = require('express');
 const Product = require('../models/Product');
 const Recommendation = require('../models/Recommendation');
 const Tracking = require('../models/Tracking');
-const { recommendProducts } = require('../controllers/TrackingController');
+const { recommendForUser, runCatalogEval } = require('../services/recommendService');
 const {
   escapeRegex,
   contentScore,
@@ -74,35 +74,60 @@ router.post('/smart-search', async (req, res) => {
 router.get('/for-you/:userId', async (req, res) => {
   try {
     const { userId } = req.params;
-    let products = [];
-    let source = 'trending';
-    try {
-      products = await recommendProducts(userId);
-      if (products?.length) source = 'collaborative-filtering';
-    } catch {
-      products = [];
-    }
+    const profile = {
+      occasions: req.query.occasions ? String(req.query.occasions).split(',') : [],
+      vibes: req.query.vibes ? String(req.query.vibes).split(',') : [],
+      colors: req.query.colors ? String(req.query.colors).split(',') : [],
+      budget: req.query.budget,
+    };
+    const ranked = await recommendForUser(userId, { profile, limit: 12 });
+    const products = ranked.items.map((row) => row.product);
 
-    if (!products?.length) {
-      products = await Product.find().sort({ popularityIndex: -1, createdAt: -1 }).limit(10);
-      source = 'trending';
-    }
-
-    const ids = products.map((p) => p._id);
     try {
       await Recommendation.findOneAndUpdate(
         { user: userId },
-        { user: userId, recommendedProducts: ids },
+        {
+          user: userId,
+          recommendedProducts: ranked.items.map((row) => ({
+            product: row.product._id,
+            score: row.score,
+            reason: (row.reasons || []).join(', '),
+            filteringType: ranked.source === 'hybrid-rrf' ? 'collaborative' : 'content',
+            recommendationMethod: 'algorithmic',
+          })),
+          recommendationType: ranked.source === 'hybrid-rrf' ? 'personalized' : 'trending',
+          source: ranked.algorithm,
+        },
         { upsert: true, new: true },
       );
     } catch (e) {
       console.warn('Recommendation upsert skipped', e.message);
     }
 
-    res.json({ source, algorithm: source, products });
+    res.json({
+      source: ranked.source,
+      algorithm: ranked.algorithm,
+      products,
+      scores: ranked.items.map((row) => ({
+        id: row.product._id,
+        score: row.score,
+        reasons: row.reasons,
+      })),
+    });
   } catch (e) {
     console.error(e);
     res.status(500).json({ message: 'For-you failed' });
+  }
+});
+
+/** GET /intelligence/metrics — offline leave-one-out eval vs popularity */
+router.get('/metrics', async (_req, res) => {
+  try {
+    const report = await runCatalogEval(5);
+    res.json(report);
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ message: 'Metrics failed' });
   }
 });
 

@@ -116,7 +116,7 @@ const getSimilarUsers = async (userId) => {
       { $sort: { count: -1 } }
     ]);
 
-    return similarUsers;
+    return similarUsers.filter((row) => String(row._id) !== String(userId));
   } catch (error) {
     console.error('Error finding similar users:', error.message, error.stack);
     throw error;

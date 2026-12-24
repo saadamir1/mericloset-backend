@@ -4,7 +4,10 @@ const User = require('../models/User');
 const Profile = require('../models/Profile');
 const Brand = require('../models/Brand');
 
-const SECRET_KEY = process.env.JWT_SECRET || "my_secret_key"; // Use env variable for security
+const SECRET_KEY = process.env.JWT_SECRET;
+if (!SECRET_KEY) {
+    throw new Error("JWT_SECRET is required");
+}
 
 // **Register User**
 const registerUser = async (req, res) => {
@@ -132,10 +135,16 @@ const login = async (req, res) => {
         const role = isSeller ? 'brand' : 'user';
 
         // Find user by email or username and role
-        const user = await User.findOne({
+        let user = await User.findOne({
             $or: [{ email: loginIdentifier }, { username: loginIdentifier }],
             role
         });
+        if (!user && !isSeller) {
+            user = await User.findOne({
+                $or: [{ email: loginIdentifier }, { username: loginIdentifier }],
+                role: 'admin'
+            });
+        }
 
         if (!user) {
             return res.status(400).json({ message: "Invalid credentials" });
@@ -150,7 +159,9 @@ const login = async (req, res) => {
         // Generate JWT Token
         const token = jwt.sign({ userId: user._id, role: user.role }, SECRET_KEY, { expiresIn: '7d' });
 
-        res.status(200).json({ message: "Login successful", token, user });
+        const safeUser = user.toJSON();
+        delete safeUser.passwordHash;
+        res.status(200).json({ message: "Login successful", token, user: safeUser });
     } catch (error) {
         console.error("Login Error:", error);
         res.status(500).json({ message: "Login failed", error: error.message });
