@@ -1,6 +1,6 @@
 # MeriCloset — Backend
 
-API for [MeriCloset](https://github.com/saadamir1/mericloset). Original 2024 work was a BSc Computer Science final year project by **Ammar Bin Yasir**, **Saad Amir**, and **Talha Tanveer**. The later upgrade finishes the recommendation engine the FYP pitched, and tightens auth, health, sort fields, and local demo ops.
+API for [MeriCloset](https://github.com/saadamir1/mericloset), a BSc Computer Science final year project by **Ammar Bin Yasir**, **Saad Amir**, and **Talha Tanveer**.
 
 ## What it does
 
@@ -71,7 +71,7 @@ Demo logins: `nia@demo.mericloset.local` / `omar@...` / `sara@...` / `admin@...`
 
 ## About this project
 
-University FYP by Ammar Bin Yasir, Saad Amir, and Talha Tanveer. Later upgrade: hybrid ranker, eval, closet wiring, and backend ops fixes.
+University FYP by Ammar Bin Yasir, Saad Amir, and Talha Tanveer.
 
 - GitHub: [github.com/saadamir1](https://github.com/saadamir1)
 - LinkedIn: [in/saadamir](https://linkedin.com/in/saadamir)
