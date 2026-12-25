@@ -8,3 +8,5 @@
 6. 2026-12-25 — Recsys industry check. ALS/BPR/pairwise tried and rejected. GBDT retrained on 30 demo shoppers. Live seed now has taste-cluster views.
 7. 2026-12-25 — README rewritten: sidecar, For You mix, train/seed, honest limits.
 8. 2026-12-25 — README expanded: API purpose, catalog theme, store jobs, intelligence jobs.
+9. 2026-12-25 — Closet notes PATCH, duplicate-safe add, brand website seed.
+10. 2026-12-25 — README matches closet API: closet-item routes, brand store links, no shopper checkout.

@@ -23,7 +23,8 @@ The catalog is occasion and everyday wear: lawn, festive, western, office, footw
 **Store**
 - JWT auth for shoppers, brands, and admins
 - Products, categories, brands, image upload, catalog sheet upload
-- Favorites, tracking, closet items and notes, feedback, reviews
+- Favorites, tracking, closet items, closet notes, feedback, reviews
+- Adding the same piece twice keeps one closet row
 - Brand `website` links so the shop can open the official store
 
 **Intelligence**
@@ -65,6 +66,8 @@ GEMINI_API_KEY=your_gemini_api_key
 ML_URL=http://127.0.0.1:3010
 ```
 
+`STRIPE_SECRET_KEY` is unused for the shopper path. Purchase happens on the brand store.
+
 ```bash
 npm test
 npm run ml:train
@@ -100,7 +103,14 @@ Demo logins, password `Demo123!`:
 | `POST` | `/api/v1/intelligence/outfit-builder` |
 | `GET` | `/api/v1/intelligence/dupes/:productId` |
 
-Other shop routes live under `/api/v1/users`, `/products`, `/brands`, `/closets`, `/favorites`, `/chat`, and checkout.
+Other shop routes live under `/api/v1/users`, `/products`, `/brands`, `/closets`, `/closet-items`, `/favorites`, and `/chat`.
+
+| Method | Path | Job |
+|---|---|---|
+| `POST` | `/api/v1/closet-items/:closetId/items` | Add a piece. A duplicate returns the existing row. |
+| `PATCH` | `/api/v1/closet-items/:closetId/items/:itemId` | Save a closet note |
+| `DELETE` | `/api/v1/closet-items/:closetId/items/:itemId` | Remove a piece |
+| `GET` | `/api/v1/closet-items/:closetId/items` | List closet pieces |
 
 ## Limits
 
@@ -108,6 +118,7 @@ Other shop routes live under `/api/v1/users`, `/products`, `/brands`, `/closets`
 - Search checks use 12 queries on this 24-item catalog.
 - The ranker trains on a 30-shopper demo log. Holdout is 3 of those users.
 - Gemini stays optional.
+- Demo brand `website` values are official store homes. Demo pieces have no product-page URL.
 
 ## About
 

@@ -9,3 +9,5 @@ Notes stay here. Do not delete earlier thoughts.
 - Recsys audit: industry wants CF + content + trained rank. ALS/BPR lost on this 24-item catalog. Kept GBDT, retrained on 30 demo shoppers.
 - README rewrite: lead with search + For You sidecar. Add train/seed steps. Keep honest demo limits.
 - README pass 2: add API purpose, catalog theme, store jobs, and intelligence jobs.
+- Closet notes PATCH, duplicate-safe add, brand website seed. Purchase stays on the brand store.
+- README pass 3: closet-item routes, brand website links, drop checkout from the shop route list.

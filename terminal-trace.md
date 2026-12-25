@@ -24,3 +24,5 @@
 - Reseed local Mongo. Restart ML 3010. Browser: nia For You first item Black lawn with white border. Ask shaadi → Gold khussa.
 - README rewrite only. No new install. API 3001 + ML 3010 left running.
 - README pass 2: purpose, theme, store + intelligence jobs. No install.
+- Closet PATCH notes live after API restart on 3001. Seed brand websites. No new install.
+- README pass 3: closet-item routes, drop checkout from shop route list. API 3001 left running.
