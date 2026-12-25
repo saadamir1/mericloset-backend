@@ -1,16 +1,37 @@
 # MeriCloset API
 
-Express API for [MeriCloset](https://github.com/saadamir1/mericloset). Search and For You run in a Python sidecar on port **3010**.
+This is the Express API for [MeriCloset](https://github.com/saadamir1/mericloset), a multi-brand fashion shop. It stores the catalog, accounts, closet, and orders. Search and For You run in a Python sidecar on port **3010**.
 
 Shop repo: [saadamir1/mericloset](https://github.com/saadamir1/mericloset)
 
-## Intelligence
+## Purpose
+
+Give the shop one backend for three jobs:
+
+1. Run a normal fashion store: products, brands, Stripe, cash on delivery.
+2. Remember the shopper: login, wishlist, closet, views, favourites.
+3. Help them choose: ask-search, For You, similar pieces, outfits, and Milo chat.
+
+## Theme of the product
+
+The catalog is occasion and everyday wear: lawn, festive, western, office, footwear, jewellery. Demo shoppers have different tastes, so For You can change from one login to another.
+
+## What the API covers
+
+**Store**
+- JWT auth for shoppers, brands, and admins
+- Products, categories, brands, image upload, catalog sheet upload
+- Favorites, tracking, closet, feedback, reviews
+- Stripe checkout and cash-on-delivery orders
+
+**Intelligence**
 
 | Job | How it works |
 |---|---|
-| Ask search | Reads occasion, colour, and budget. Mixes keyword search with MiniLM meaning match. |
+| Ask search | Reads occasion, colour, and budget. Mixes keyword search with MiniLM meaning match. `shaadi` maps to wedding. |
 | For You | Content match, collaborative filtering, and a trained Gradient Boosting ranker. Then diversifies the list. |
 | Similar pieces | MiniLM nearest items, with a same-category lift. |
+| Outfit / look | Complete the look, outfit builder, cheaper dupes, short explain notes |
 | Fallback | If the sidecar is down, a hybrid ranker still answers. |
 
 Gemini is optional for Milo and outfit notes. If the key is missing, the API still replies with heuristics.
@@ -58,9 +79,9 @@ Reseed demo data: `npm run seed`
 
 Demo logins, password `Demo123!`:
 
-- `nia@demo.mericloset.local`
-- `omar@demo.mericloset.local`
-- `sara@demo.mericloset.local`
+- `nia@demo.mericloset.local` — lawn
+- `omar@demo.mericloset.local` — menswear
+- `sara@demo.mericloset.local` — festive
 - `admin@demo.mericloset.local`
 
 ## Intelligence API
@@ -76,6 +97,8 @@ Demo logins, password `Demo123!`:
 | `POST` | `/api/v1/intelligence/explain` |
 | `POST` | `/api/v1/intelligence/outfit-builder` |
 | `GET` | `/api/v1/intelligence/dupes/:productId` |
+
+Other shop routes live under `/api/v1/users`, `/products`, `/brands`, `/closets`, `/favorites`, `/chat`, and checkout.
 
 ## Limits
 

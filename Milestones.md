@@ -7,3 +7,4 @@
 5. 2026-12-25 — Atlas host gone. Local MongoDB 7 started on 27017. Backend 3001 + ML 3010 live again.
 6. 2026-12-25 — Recsys industry check. ALS/BPR/pairwise tried and rejected. GBDT retrained on 30 demo shoppers. Live seed now has taste-cluster views.
 7. 2026-12-25 — README rewritten: sidecar, For You mix, train/seed, honest limits.
+8. 2026-12-25 — README expanded: API purpose, catalog theme, store jobs, intelligence jobs.
