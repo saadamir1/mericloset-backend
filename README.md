@@ -37,7 +37,7 @@ This is the live recommender. The shop For You page calls `/api/v1/intelligence/
 | For You | Two-stage rank: MiniLM content match and collaborative filtering, then a trained Gradient Boosting ranker. Then diversifies the list. Style-quiz fields can steer a cold start. |
 | Similar pieces | MiniLM nearest items, with a same-category lift. |
 | Outfit / look | Complete the look, outfit builder, cheaper dupes, short explain notes |
-| Complete the look | On a product page, this strip first uses the older related-piece list. It uses the newer look list only if that first request fails. |
+| Complete the look | On a product page, this strip uses the look list (words, colour, price). The older related-piece list is used only if that first request fails. |
 | Fallback | If the sidecar is down, a hybrid ranker still answers. |
 
 Gemini is optional for Milo and outfit notes. If the key is missing, the API still replies with heuristics.
