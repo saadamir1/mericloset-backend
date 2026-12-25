@@ -22,3 +22,4 @@
 - Rank compare: `python ml/eval_rank.py` with uni-portfolio venv. Caches on D:.
 - Retrain: `python ml/train_ranker.py`. Search eval unchanged. `npm test` 4 passed.
 - Reseed local Mongo. Restart ML 3010. Browser: nia For You first item Black lawn with white border. Ask shaadi → Gold khussa.
+- README rewrite only. No new install. API 3001 + ML 3010 left running.
