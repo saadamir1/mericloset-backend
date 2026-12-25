@@ -13,6 +13,7 @@ const Tracking = require('../models/Tracking');
 const Favorite = require('../models/Favorite');
 const Closet = require('../models/Closet');
 const ClosetItem = require('../models/ClosetItem');
+const { slugify, buildSvg } = require('./seedArt');
 
 const UPLOAD_DIR = path.join(__dirname, '..', 'uploads', 'seed');
 
@@ -53,29 +54,8 @@ const PRODUCTS = [
   { title: 'Ink blue denim jacket', brand: 'Outfitters', category: 'Ready to wear', colors: ['Navy', 'Blue'], material: 'Denim', occasion: 'Casual', price: 5290, tags: ['jacket', 'street'], popularityIndex: 9, hue: '#2a3f66', description: 'Ink blue denim jacket for street casual outfits.' },
 ];
 
-function slugify(title) {
-  return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-}
-
-function inkForHue(hue) {
-  const hex = String(hue || "").replace("#", "");
-  const r = parseInt(hex.slice(0, 2), 16) || 0;
-  const g = parseInt(hex.slice(2, 4), 16) || 0;
-  const b = parseInt(hex.slice(4, 6), 16) || 0;
-  const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-  return lum > 0.62 ? "#1f2933" : "#f6f4f1";
-}
-
-function writeSvg(file, title, hue) {
-  const ink = inkForHue(hue);
-  const svg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 0 640 800">
-  <rect width="640" height="800" fill="${hue}"/>
-  <rect x="36" y="36" width="568" height="728" fill="none" stroke="${ink}" stroke-width="3" opacity="0.45"/>
-  <text x="320" y="390" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="${ink}">${title.replace(/&/g, '&amp;')}</text>
-  <text x="320" y="430" text-anchor="middle" font-family="sans-serif" font-size="16" fill="${ink}" opacity="0.85">MeriCloset</text>
-</svg>`;
-  fs.writeFileSync(file, svg);
+function writeSvg(file, row) {
+  fs.writeFileSync(file, buildSvg(row));
 }
 
 async function upsertUser({ email, password, role, firstName, lastName, prefs }) {
@@ -114,7 +94,7 @@ async function seedDemo({ quiet = false } = {}) {
   for (const row of PRODUCTS) {
     const slug = slugify(row.title);
     const file = `${slug}.svg`;
-    writeSvg(path.join(UPLOAD_DIR, file), row.title, row.hue);
+    writeSvg(path.join(UPLOAD_DIR, file), row);
     const payload = {
       title: row.title,
       brand: row.brand,
