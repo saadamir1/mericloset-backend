@@ -13,3 +13,4 @@ Notes stay here. Do not delete earlier thoughts.
 - README pass 3: closet-item routes, brand website links, drop checkout from the shop route list.
 - README pass 4: AI-assisted closet. Name Ask, For You, similar pieces, outfits, and Milo.
 - README pass 5: name the recommendation module. Two-stage For You ranker, style quiz, similar, look, dupes, hybrid fallback.
+- README pass 6: Complete the look wording in plain language. Note old Heroku host 404.

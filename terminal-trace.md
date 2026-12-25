@@ -28,3 +28,4 @@
 - README pass 3: closet-item routes, drop checkout from shop route list. API 3001 left running.
 - README pass 4: AI-assisted closet wording. No install. API 3001 left running.
 - README pass 5: recommendation module wording. No install. API 3001 left running.
+- README pass 6: Heroku host 404. Local API 3001 still the working path. No install.

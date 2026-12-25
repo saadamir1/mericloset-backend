@@ -29,7 +29,7 @@ The catalog is occasion and everyday wear: lawn, festive, western, office, footw
 
 **Recommendation module**
 
-This is the live recommender. The shop For You page calls `/intelligence/for-you`.
+This is the live recommender. The shop For You page calls `/api/v1/intelligence/for-you/:userId`.
 
 | Job | How it works |
 |---|---|
@@ -37,7 +37,7 @@ This is the live recommender. The shop For You page calls `/intelligence/for-you
 | For You | Two-stage rank: MiniLM content match and collaborative filtering, then a trained Gradient Boosting ranker. Then diversifies the list. Style-quiz fields can steer a cold start. |
 | Similar pieces | MiniLM nearest items, with a same-category lift. |
 | Outfit / look | Complete the look, outfit builder, cheaper dupes, short explain notes |
-| Product-page hybrid | Complete the look first calls `/products/:id/recommendations-hybrid`, then `/intelligence/complete-the-look` if that fails. |
+| Complete the look | On a product page, this strip first uses the older related-piece list. It uses the newer look list only if that first request fails. |
 | Fallback | If the sidecar is down, a hybrid ranker still answers. |
 
 Gemini is optional for Milo and outfit notes. If the key is missing, the API still replies with heuristics.
@@ -122,6 +122,7 @@ Other shop routes live under `/api/v1/users`, `/products`, `/brands`, `/closets`
 - The ranker trains on a 30-shopper demo log. Holdout is 3 of those users.
 - Gemini stays optional.
 - Demo brand `website` values are official store homes. Demo pieces have no product-page URL.
+- The old Heroku API host currently returns 404. Local run is the working path.
 
 ## About
 

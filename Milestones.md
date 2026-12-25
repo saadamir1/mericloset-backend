@@ -12,3 +12,4 @@
 10. 2026-12-25 — README matches closet API: closet-item routes, brand store links, no shopper checkout.
 11. 2026-12-25 — README names AI jobs: Ask, For You, similar pieces, outfits, Milo.
 12. 2026-12-25 — README names the recommendation module: two-stage For You, style quiz, similar, look, dupes, fallback.
+13. 2026-12-25 — README check: Complete the look plain wording. Old Heroku API 404.
