@@ -11,3 +11,4 @@ Notes stay here. Do not delete earlier thoughts.
 - README pass 2: add API purpose, catalog theme, store jobs, and intelligence jobs.
 - Closet notes PATCH, duplicate-safe add, brand website seed. Purchase stays on the brand store.
 - README pass 3: closet-item routes, brand website links, drop checkout from the shop route list.
+- README pass 4: AI-assisted closet. Name Ask, For You, similar pieces, outfits, and Milo.

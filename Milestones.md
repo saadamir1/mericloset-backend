@@ -10,3 +10,4 @@
 8. 2026-12-25 — README expanded: API purpose, catalog theme, store jobs, intelligence jobs.
 9. 2026-12-25 — Closet notes PATCH, duplicate-safe add, brand website seed.
 10. 2026-12-25 — README matches closet API: closet-item routes, brand store links, no shopper checkout.
+11. 2026-12-25 — README names AI jobs: Ask, For You, similar pieces, outfits, Milo.

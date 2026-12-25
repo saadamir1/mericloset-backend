@@ -1,6 +1,6 @@
 # MeriCloset API
 
-This is the Express API for [MeriCloset](https://github.com/saadamir1/mericloset), a closet across brands. It stores the catalog, accounts, closet notes, and brand store links. Search and For You run in a Python sidecar on port **3010**.
+This is the Express API for [MeriCloset](https://github.com/saadamir1/mericloset), an AI-assisted closet across brands. It stores the catalog, accounts, closet notes, and brand store links. Ask search, For You, similar pieces, and outfits run as AI jobs in a Python sidecar on port **3010**.
 
 Shop repo: [saadamir1/mericloset](https://github.com/saadamir1/mericloset)
 
@@ -10,7 +10,7 @@ Give the shop one backend for three jobs:
 
 1. Hold a multi-brand catalog: products, brands, brand website links.
 2. Remember the shopper: login, wishlist, closet, notes, views, favourites.
-3. Help them choose: ask-search, For You, similar pieces, outfits, and Milo chat.
+3. Help them choose with AI: ask-search, For You, similar pieces, outfits, and Milo chat.
 
 Purchase stays on the brand store. Stripe code remains in the repo for a later plan, and is not the shopper checkout.
 
@@ -27,7 +27,7 @@ The catalog is occasion and everyday wear: lawn, festive, western, office, footw
 - Adding the same piece twice keeps one closet row
 - Brand `website` links so the shop can open the official store
 
-**Intelligence**
+**AI intelligence**
 
 | Job | How it works |
 |---|---|
@@ -89,7 +89,7 @@ Demo logins, password `Demo123!`:
 - `sara@demo.mericloset.local` — festive
 - `admin@demo.mericloset.local`
 
-## Intelligence API
+## AI intelligence API
 
 | Method | Path |
 |---|---|
