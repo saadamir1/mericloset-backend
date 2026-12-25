@@ -1,0 +1,307 @@
+{
+  "n": 12,
+  "bm25": {
+    "hit@5": 0.9167,
+    "mrr": 0.866
+  },
+  "minilm": {
+    "hit@5": 0.9167,
+    "mrr": 0.8278
+  },
+  "hybrid_rrf": {
+    "hit@5": 1.0,
+    "mrr": 1.0
+  },
+  "details": [
+    {
+      "query": "footwear for a shaadi",
+      "parsed": {
+        "raw": "footwear for a shaadi",
+        "max_price": null,
+        "colors": [],
+        "occasions": [
+          "wedding"
+        ],
+        "hints": [
+          "shoes"
+        ]
+      },
+      "bm25_hit5": 1.0,
+      "minilm_hit5": 1.0,
+      "hybrid_ce_hit5": 1.0,
+      "bm25_mrr": 1.0,
+      "minilm_mrr": 1.0,
+      "hybrid_ce_mrr": 1.0,
+      "top": [
+        "Gold khussa pair",
+        "Maroon festive angrakha",
+        "Charcoal waistcoat"
+      ]
+    },
+    {
+      "query": "light eastern wear for hot weather",
+      "parsed": {
+        "raw": "light eastern wear for hot weather",
+        "max_price": null,
+        "colors": [],
+        "occasions": [],
+        "hints": [
+          "lawn"
+        ]
+      },
+      "bm25_hit5": 1.0,
+      "minilm_hit5": 1.0,
+      "hybrid_ce_hit5": 1.0,
+      "bm25_mrr": 1.0,
+      "minilm_mrr": 1.0,
+      "hybrid_ce_mrr": 1.0,
+      "top": [
+        "Sage embroidered lawn kurta",
+        "Ivory chikankari lawn suit",
+        "Black lawn with white border"
+      ]
+    },
+    {
+      "query": "what to wear to a mehndi night",
+      "parsed": {
+        "raw": "what to wear to a mehndi night",
+        "max_price": null,
+        "colors": [],
+        "occasions": [
+          "mehndi"
+        ],
+        "hints": []
+      },
+      "bm25_hit5": 1.0,
+      "minilm_hit5": 1.0,
+      "hybrid_ce_hit5": 1.0,
+      "bm25_mrr": 1.0,
+      "minilm_mrr": 1.0,
+      "hybrid_ce_mrr": 1.0,
+      "top": [
+        "Emerald mehndi lehenga kurti",
+        "Everyday black tee",
+        "Charcoal waistcoat"
+      ]
+    },
+    {
+      "query": "gift jewellery",
+      "parsed": {
+        "raw": "gift jewellery",
+        "max_price": null,
+        "colors": [],
+        "occasions": [],
+        "hints": [
+          "accessory"
+        ]
+      },
+      "bm25_hit5": 0.0,
+      "minilm_hit5": 1.0,
+      "hybrid_ce_hit5": 1.0,
+      "bm25_mrr": 0.058823529411764705,
+      "minilm_mrr": 1.0,
+      "hybrid_ce_mrr": 1.0,
+      "top": [
+        "Pearl drop earrings",
+        "Woven tote bag",
+        "Crimson velvet shawl"
+      ]
+    },
+    {
+      "query": "smart shoes for the office",
+      "parsed": {
+        "raw": "smart shoes for the office",
+        "max_price": null,
+        "colors": [],
+        "occasions": [
+          "office"
+        ],
+        "hints": [
+          "shoes"
+        ]
+      },
+      "bm25_hit5": 1.0,
+      "minilm_hit5": 1.0,
+      "hybrid_ce_hit5": 1.0,
+      "bm25_mrr": 1.0,
+      "minilm_mrr": 1.0,
+      "hybrid_ce_mrr": 1.0,
+      "top": [
+        "Tan leather loafers",
+        "Gold khussa pair",
+        "Navy office cotton kurta"
+      ]
+    },
+    {
+      "query": "warm winter eastern top",
+      "parsed": {
+        "raw": "warm winter eastern top",
+        "max_price": null,
+        "colors": [],
+        "occasions": [],
+        "hints": []
+      },
+      "bm25_hit5": 1.0,
+      "minilm_hit5": 1.0,
+      "hybrid_ce_hit5": 1.0,
+      "bm25_mrr": 1.0,
+      "minilm_mrr": 0.3333333333333333,
+      "hybrid_ce_mrr": 1.0,
+      "top": [
+        "Chocolate khaddar kurta",
+        "Sage embroidered lawn kurta",
+        "Maroon festive angrakha"
+      ]
+    },
+    {
+      "query": "casual western jacket",
+      "parsed": {
+        "raw": "casual western jacket",
+        "max_price": null,
+        "colors": [],
+        "occasions": [
+          "casual"
+        ],
+        "hints": []
+      },
+      "bm25_hit5": 1.0,
+      "minilm_hit5": 1.0,
+      "hybrid_ce_hit5": 1.0,
+      "bm25_mrr": 1.0,
+      "minilm_mrr": 0.5,
+      "hybrid_ce_mrr": 1.0,
+      "top": [
+        "Ink blue denim jacket",
+        "Everyday black tee",
+        "Olive cargo trousers"
+      ]
+    },
+    {
+      "query": "guest outfit for a shaadi",
+      "parsed": {
+        "raw": "guest outfit for a shaadi",
+        "max_price": null,
+        "colors": [],
+        "occasions": [
+          "wedding"
+        ],
+        "hints": []
+      },
+      "bm25_hit5": 1.0,
+      "minilm_hit5": 0.0,
+      "hybrid_ce_hit5": 1.0,
+      "bm25_mrr": 0.3333333333333333,
+      "minilm_mrr": 0.1,
+      "hybrid_ce_mrr": 1.0,
+      "top": [
+        "Maroon festive angrakha",
+        "Charcoal waistcoat",
+        "Crimson velvet shawl"
+      ]
+    },
+    {
+      "query": "everyday western tee",
+      "parsed": {
+        "raw": "everyday western tee",
+        "max_price": null,
+        "colors": [],
+        "occasions": [],
+        "hints": [
+          "tee"
+        ]
+      },
+      "bm25_hit5": 1.0,
+      "minilm_hit5": 1.0,
+      "hybrid_ce_hit5": 1.0,
+      "bm25_mrr": 1.0,
+      "minilm_mrr": 1.0,
+      "hybrid_ce_mrr": 1.0,
+      "top": [
+        "Everyday black tee",
+        "White oversized shirt",
+        "Maroon festive angrakha"
+      ]
+    },
+    {
+      "query": "carry bag for campus",
+      "parsed": {
+        "raw": "carry bag for campus",
+        "max_price": null,
+        "colors": [],
+        "occasions": [
+          "casual"
+        ],
+        "hints": [
+          "accessory"
+        ]
+      },
+      "bm25_hit5": 1.0,
+      "minilm_hit5": 1.0,
+      "hybrid_ce_hit5": 1.0,
+      "bm25_mrr": 1.0,
+      "minilm_mrr": 1.0,
+      "hybrid_ce_mrr": 1.0,
+      "top": [
+        "Woven tote bag",
+        "Pearl drop earrings",
+        "Chocolate khaddar kurta"
+      ]
+    },
+    {
+      "query": "formal layer for men at a wedding",
+      "parsed": {
+        "raw": "formal layer for men at a wedding",
+        "max_price": null,
+        "colors": [],
+        "occasions": [
+          "wedding",
+          "formal"
+        ],
+        "hints": []
+      },
+      "bm25_hit5": 1.0,
+      "minilm_hit5": 1.0,
+      "hybrid_ce_hit5": 1.0,
+      "bm25_mrr": 1.0,
+      "minilm_mrr": 1.0,
+      "hybrid_ce_mrr": 1.0,
+      "top": [
+        "Charcoal waistcoat",
+        "Crimson velvet shawl",
+        "Maroon festive angrakha"
+      ]
+    },
+    {
+      "query": "fresh green lawn set for eid under 5000",
+      "parsed": {
+        "raw": "fresh green lawn set for eid under 5000",
+        "max_price": 5000,
+        "colors": [
+          "green"
+        ],
+        "occasions": [
+          "eid"
+        ],
+        "hints": [
+          "lawn"
+        ]
+      },
+      "bm25_hit5": 1.0,
+      "minilm_hit5": 1.0,
+      "hybrid_ce_hit5": 1.0,
+      "bm25_mrr": 1.0,
+      "minilm_mrr": 1.0,
+      "hybrid_ce_mrr": 1.0,
+      "top": [
+        "Mint lawn dupatta set",
+        "Printed lawn 3-piece teal",
+        "Sage embroidered lawn kurta"
+      ]
+    }
+  ],
+  "models": {
+    "retriever": "sentence-transformers/all-MiniLM-L6-v2",
+    "fusion": "BM25 + MiniLM reciprocal rank fusion"
+  },
+  "note": "ms-marco cross-encoder was tried and set aside: on this 24-item catalog it lowered MRR."
+}

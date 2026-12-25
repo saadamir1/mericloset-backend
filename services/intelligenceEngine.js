@@ -103,12 +103,14 @@ async function callGemini(prompt, { maxTokens = 1024 } = {}) {
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: { maxOutputTokens: maxTokens, temperature: 0.7 },
         },
-        { headers: { 'Content-Type': 'application/json' }, timeout: 20000 },
+        { headers: { 'Content-Type': 'application/json' }, timeout: 4000 },
       );
       const text = response.data?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (text) return { text, model };
     } catch (e) {
       lastErr = e;
+      const status = e?.response?.status;
+      if (status === 400 || status === 401 || status === 403) break;
     }
   }
   if (lastErr) console.warn('Gemini failed:', lastErr?.response?.data || lastErr.message);

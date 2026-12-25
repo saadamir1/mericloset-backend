@@ -6,12 +6,11 @@ API for [MeriCloset](https://github.com/saadamir1/mericloset), a BSc Computer Sc
 
 - JWT auth for shoppers, brands, and admins (admin routes now check the admin role)
 - Product catalog, categories, brands, uploads
-- **Hybrid ranker** (`services/hybridRanker.js`):
-  - retrieve: item-item CF on views/favorites, TF-IDF content, style profile, popularity
-  - fuse with Reciprocal Rank Fusion
-  - MMR diversity so one brand/category does not crowd the list
-  - cold start from quiz/profile + trending
-- Offline eval: leave-one-out Recall@K, NDCG@K, coverage, intra-list diversity vs popularity
+- **ML sidecar** (`ml/`, port 3010):
+  - `sentence-transformers/all-MiniLM-L6-v2` for meaning search and similar pieces
+  - trained `GradientBoostingClassifier` for For You
+  - query parse for occasion, colour, budget, and a few Urdu/English synonyms (`shaadi` → wedding)
+- Hybrid fallback ranker stays if the sidecar is down
 - Outfit builder, complete-the-look, dupes, explain, Milo (Gemini optional)
 - Closet, favorites, tracking, Stripe + COD
 - Local demo DB: if Atlas/configured Mongo is down, an in-memory Mongo starts and seeds a catalog
@@ -43,10 +42,14 @@ GEMINI_API_KEY=your_gemini_api_key
 If `CONNECTION_STRING` cannot be reached, the server falls back to a local demo database and seeds products when the catalog is empty.
 
 ```bash
+pip install -r ml/requirements.txt
 npm test
-npm run eval
+npm run ml:train
+npm run ml
 npm start
 ```
+
+Keep `npm run ml` running in a second terminal. It loads MiniLM on CPU.
 
 Health: [http://localhost:3000/health](http://localhost:3000/health) — `ok` is true only when Mongo is connected.
 
@@ -56,6 +59,7 @@ Demo logins: `nia@demo.mericloset.local` / `omar@...` / `sara@...` / `admin@...`
 
 `POST /api/v1/intelligence/smart-search`  
 `GET /api/v1/intelligence/for-you/:userId`  
+`GET /api/v1/intelligence/similar/:productId`  
 `GET /api/v1/intelligence/metrics`  
 `GET /api/v1/intelligence/complete-the-look/:productId`  
 `GET /api/v1/intelligence/trending`  
@@ -65,8 +69,9 @@ Demo logins: `nia@demo.mericloset.local` / `omar@...` / `sara@...` / `admin@...`
 
 ## Honest limits
 
-- No two-tower / CLIP visual retrieval — catalog photos in the demo are placeholders
-- Eval runs on the seeded implicit-feedback set, not a public fashion click log
+- No CLIP visual retrieval — catalog photos in the demo are colour cards
+- Search gold set is 12 queries on this 24-item catalog
+- Ranker holdout is 3 taste-cluster users, not a public click log
 - Gemini is optional; heuristics still answer if the key is missing
 
 ## About this project

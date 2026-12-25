@@ -19,6 +19,8 @@ const stripeRoutes = require('./routes/stripeRoutes');
 const cashOrderRoutes = require('./routes/cashOrderRoutes');
 const { connectDatabase } = require('./db');
 const { seedIfEmpty } = require('./scripts/seedDemo');
+const { mlHealth } = require('./services/mlClient');
+const { ensureMlIndex } = require('./services/recommendService');
 
 const api = process.env.API_URL || '/api/v1';
 const PORT = process.env.PORT || 3000;
@@ -43,12 +45,14 @@ app.get('/', (_req, res) => {
   });
 });
 
-app.get('/health', (_req, res) => {
+app.get('/health', async (_req, res) => {
   const dbUp = mongoose.connection.readyState === 1;
+  const ml = await mlHealth();
   res.status(dbUp ? 200 : 503).json({
     ok: dbUp,
     db: dbUp ? 'connected' : 'down',
     mode: app.locals.dbMode || 'unknown',
+    ml: ml.ok ? 'ready' : 'down',
   });
 });
 
@@ -63,6 +67,12 @@ async function start() {
   app.locals.dbMode = db.mode;
   if (process.env.DEMO_SEED !== '0') {
     await seedIfEmpty();
+  }
+  try {
+    const indexed = await ensureMlIndex();
+    console.log(indexed ? 'ML catalog indexed' : 'ML sidecar not ready — heuristic fallback on');
+  } catch (err) {
+    console.warn('ML index skipped:', err.message);
   }
   app.listen(PORT, () => {
     console.log(`MeriCloset backend on http://localhost:${PORT} (${db.mode})`);

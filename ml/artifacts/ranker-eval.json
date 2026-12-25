@@ -1,0 +1,37 @@
+{
+  "train_users": [
+    "nia",
+    "sara",
+    "omar",
+    "hana",
+    "zain",
+    "maha",
+    "bilal"
+  ],
+  "holdout_users": [
+    "danish",
+    "iqra",
+    "laiba"
+  ],
+  "train_rows": 168,
+  "holdout_auc": 0.9083,
+  "feature_importance": {
+    "minilm_user": 0.0251,
+    "cf": 0.6339,
+    "tfidf_user": 0.2882,
+    "price_affinity": 0.0056,
+    "occasion_match": 0.0,
+    "color_match": 0.0,
+    "log_pop": 0.0473,
+    "same_category": 0.0
+  },
+  "ranking": {
+    "users": 3,
+    "ranker_recall_at_k": 0.6667,
+    "ranker_ndcg_at_k": 0.5436,
+    "popularity_recall_at_k": 0.0,
+    "k": 5
+  },
+  "model": "GradientBoostingClassifier",
+  "encoder": "sentence-transformers/all-MiniLM-L6-v2"
+}

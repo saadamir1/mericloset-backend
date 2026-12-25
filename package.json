@@ -8,6 +8,9 @@
     "dev": "nodemon app.js",
     "seed": "node scripts/seedDemo.js",
     "eval": "node scripts/evalRecs.js",
+    "ml": "python ml/serve.py",
+    "ml:train": "python ml/train_ranker.py",
+    "ml:eval": "python ml/eval_search.py",
     "test": "node --test tests/*.test.js"
   },
   "author": "",

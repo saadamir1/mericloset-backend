@@ -5,7 +5,7 @@ const express = require('express');
 const Product = require('../models/Product');
 const Recommendation = require('../models/Recommendation');
 const Tracking = require('../models/Tracking');
-const { recommendForUser, runCatalogEval } = require('../services/recommendService');
+const { recommendForUser, runCatalogEval, searchCatalog, similarProducts, buildOutfitMl } = require('../services/recommendService');
 const {
   escapeRegex,
   contentScore,
@@ -24,6 +24,25 @@ router.post('/smart-search', async (req, res) => {
   try {
     const query = String(req.body.query || '').trim();
     if (!query) return res.status(400).json({ message: 'query required' });
+
+    try {
+      const ml = await searchCatalog(query, { profile: req.body.profile, limit: 12 });
+      if (ml?.products?.length) {
+        return res.json({
+          query,
+          count: ml.products.length,
+          products: ml.products,
+          algorithm: ml.algorithm,
+          models: ml.models,
+          parsed: ml.parsed,
+          insight: ml.parsed?.occasions?.length || ml.parsed?.colors?.length
+            ? `Understood ${[...(ml.parsed.occasions || []), ...(ml.parsed.colors || [])].join(', ')}`
+            : 'Ranked by meaning and keywords',
+        });
+      }
+    } catch (e) {
+      console.warn('ML search fallback', e.message);
+    }
 
     const tokens = query
       .toLowerCase()
@@ -131,6 +150,28 @@ router.get('/metrics', async (_req, res) => {
   }
 });
 
+/** GET /intelligence/similar/:productId — MiniLM nearest pieces */
+router.get('/similar/:productId', async (req, res) => {
+  try {
+    const ml = await similarProducts(req.params.productId, 8);
+    if (ml?.products?.length) {
+      return res.json(ml);
+    }
+    const base = await Product.findById(req.params.productId);
+    if (!base) return res.status(404).json({ message: 'Product not found' });
+    const pool = await Product.find({ _id: { $ne: base._id } }).limit(40);
+    const products = pool
+      .map((p) => ({ product: p, score: contentScore(base, p) }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 8)
+      .map((x) => x.product);
+    res.json({ algorithm: 'content-fallback', products });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ message: 'Similar products failed' });
+  }
+});
+
 /** GET /intelligence/complete-the-look/:productId */
 router.get('/complete-the-look/:productId', async (req, res) => {
   try {
@@ -220,6 +261,32 @@ router.post('/outfit-builder', async (req, res) => {
   try {
     const occasion = String(req.body.occasion || 'casual').trim();
     const seedIds = Array.isArray(req.body.productIds) ? req.body.productIds.filter(Boolean).slice(0, 3) : [];
+    try {
+      const ml = await buildOutfitMl({
+        occasion,
+        seedId: seedIds[0],
+        profile: req.body.profile,
+        limit: 4,
+      });
+      if (ml?.products?.length) {
+        const gemini = await callGemini(
+          `You are Milo, MeriCloset stylist. Occasion: ${occasion}.
+Outfit pieces:
+${ml.products.map((p, i) => `${i + 1}. ${p.title} — ${p.price} PKR — ${(p.colors || []).join('/')}`).join('\n')}
+Write a short styling note (3 sentences max) on how to wear this together.`,
+          { maxTokens: 280 },
+        );
+        return res.json({
+          occasion,
+          algorithm: ml.algorithm,
+          model: gemini?.model || null,
+          stylingNote: gemini?.text || heuristicOutfitExplain(ml.products[0], ml.products.slice(1)),
+          products: ml.products,
+        });
+      }
+    } catch (e) {
+      console.warn('ML outfit fallback', e.message);
+    }
     let seeds = seedIds.length ? await Product.find({ _id: { $in: seedIds } }) : [];
 
     if (!seeds.length) {

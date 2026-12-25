@@ -3,5 +3,7 @@ node_modules/
 .data/
 uploads/seed/
 data/eval-report.json
+ml/__pycache__/
+ml/artifacts/*.joblib
 
 

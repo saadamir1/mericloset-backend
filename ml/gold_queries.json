@@ -1,0 +1,14 @@
+[
+  {"query": "footwear for a shaadi", "relevant": ["Gold khussa pair"]},
+  {"query": "light eastern wear for hot weather", "relevant": ["Sage embroidered lawn kurta", "Ivory chikankari lawn suit", "Printed lawn 3-piece teal", "Sky blue cambric suit", "Mint lawn dupatta set", "Black lawn with white border"]},
+  {"query": "what to wear to a mehndi night", "relevant": ["Emerald mehndi lehenga kurti"]},
+  {"query": "gift jewellery", "relevant": ["Pearl drop earrings"]},
+  {"query": "smart shoes for the office", "relevant": ["Tan leather loafers"]},
+  {"query": "warm winter eastern top", "relevant": ["Chocolate khaddar kurta"]},
+  {"query": "casual western jacket", "relevant": ["Ink blue denim jacket"]},
+  {"query": "guest outfit for a shaadi", "relevant": ["Maroon festive angrakha", "Gold tissue festive kurta", "Charcoal waistcoat"]},
+  {"query": "everyday western tee", "relevant": ["Everyday black tee"]},
+  {"query": "carry bag for campus", "relevant": ["Woven tote bag"]},
+  {"query": "formal layer for men at a wedding", "relevant": ["Charcoal waistcoat"]},
+  {"query": "fresh green lawn set for eid under 5000", "relevant": ["Mint lawn dupatta set"]}
+]
