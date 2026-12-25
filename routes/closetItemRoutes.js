@@ -3,13 +3,14 @@ const {
     addItemToCloset,
     removeItemFromCloset,
     getClosetItems,
+    updateClosetItem,
 } = require('../controllers/ClosetItemController');
 
 const router = express.Router();
 
-// Closet Item routes
-router.post('/:closetId/items', addItemToCloset); // Add item to closet
-router.delete('/:closetId/items/:itemId', removeItemFromCloset); // Remove item from closet
-router.get('/:closetId/items', getClosetItems); // Get items in closet
+router.post('/:closetId/items', addItemToCloset);
+router.patch('/:closetId/items/:itemId', updateClosetItem);
+router.delete('/:closetId/items/:itemId', removeItemFromCloset);
+router.get('/:closetId/items', getClosetItems);
 
 module.exports = router;

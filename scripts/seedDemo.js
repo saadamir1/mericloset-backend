@@ -17,11 +17,11 @@ const ClosetItem = require('../models/ClosetItem');
 const UPLOAD_DIR = path.join(__dirname, '..', 'uploads', 'seed');
 
 const BRANDS = [
-  { name: 'Khaadi', slug: 'khaadi', description: 'Lawn and ready-to-wear' },
-  { name: 'J.', slug: 'j-dot', description: 'Festive and everyday eastern wear' },
-  { name: 'Sapphire', slug: 'sapphire', description: 'Unstitched and pret' },
-  { name: 'Gul Ahmed', slug: 'gul-ahmed', description: 'Lawn classics' },
-  { name: 'Outfitters', slug: 'outfitters', description: 'Casual western and footwear' },
+  { name: 'Khaadi', slug: 'khaadi', description: 'Lawn and ready-to-wear', website: 'https://pk.khaadi.com/' },
+  { name: 'J.', slug: 'j-dot', description: 'Festive and everyday eastern wear', website: 'https://www.junaidjamshed.com/' },
+  { name: 'Sapphire', slug: 'sapphire', description: 'Unstitched and pret', website: 'https://pk.sapphireonline.pk/' },
+  { name: 'Gul Ahmed', slug: 'gul-ahmed', description: 'Lawn classics', website: 'https://www.gulahmedshop.com/' },
+  { name: 'Outfitters', slug: 'outfitters', description: 'Casual western and footwear', website: 'https://outfitters.com.pk/' },
 ];
 
 const CATEGORIES = ['Unstitched', 'Ready to wear', 'Menswear', 'Footwear', 'Accessories'];
@@ -57,13 +57,23 @@ function slugify(title) {
   return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 }
 
+function inkForHue(hue) {
+  const hex = String(hue || "").replace("#", "");
+  const r = parseInt(hex.slice(0, 2), 16) || 0;
+  const g = parseInt(hex.slice(2, 4), 16) || 0;
+  const b = parseInt(hex.slice(4, 6), 16) || 0;
+  const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  return lum > 0.62 ? "#1f2933" : "#f6f4f1";
+}
+
 function writeSvg(file, title, hue) {
+  const ink = inkForHue(hue);
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 0 640 800">
   <rect width="640" height="800" fill="${hue}"/>
-  <rect x="36" y="36" width="568" height="728" fill="none" stroke="#f6f4f1" stroke-width="3" opacity="0.55"/>
-  <text x="320" y="390" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#f6f4f1">${title.replace(/&/g, '&amp;')}</text>
-  <text x="320" y="430" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#f6f4f1" opacity="0.85">MeriCloset</text>
+  <rect x="36" y="36" width="568" height="728" fill="none" stroke="${ink}" stroke-width="3" opacity="0.45"/>
+  <text x="320" y="390" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="${ink}">${title.replace(/&/g, '&amp;')}</text>
+  <text x="320" y="430" text-anchor="middle" font-family="sans-serif" font-size="16" fill="${ink}" opacity="0.85">MeriCloset</text>
 </svg>`;
   fs.writeFileSync(file, svg);
 }

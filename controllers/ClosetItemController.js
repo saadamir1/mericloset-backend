@@ -2,15 +2,39 @@ const ClosetItem = require('../models/ClosetItem');
 
 // Add item to closet
 const addItemToCloset = async (req, res) => {
-    const { closetId } = req.params; // Extract closetId from request parameters
-    const { productId, customNotes } = req.body; // Extract productId and customNotes from request body
+    const { closetId } = req.params;
+    const { productId, customNotes } = req.body;
     try {
+        const existing = await ClosetItem.findOne({ closet: closetId, product: productId }).populate('product');
+        if (existing) {
+            return res.status(200).json(existing);
+        }
         const closetItem = new ClosetItem({ closet: closetId, product: productId, customNotes });
-        await closetItem.save(); // Save the new closet item
-        res.status(201).json(closetItem); // Return the created closet item
+        await closetItem.save();
+        const populated = await ClosetItem.findById(closetItem._id).populate('product');
+        res.status(201).json(populated);
     } catch (error) {
         console.error('Error adding item to closet:', error);
-        res.status(500).json({ message: 'Error adding item to closet' }); // Handle error
+        res.status(500).json({ message: 'Error adding item to closet' });
+    }
+};
+
+const updateClosetItem = async (req, res) => {
+    const { closetId, itemId } = req.params;
+    const { customNotes } = req.body;
+    try {
+        const closetItem = await ClosetItem.findOneAndUpdate(
+            { _id: itemId, closet: closetId },
+            { customNotes: customNotes == null ? '' : String(customNotes) },
+            { new: true },
+        ).populate('product');
+        if (!closetItem) {
+            return res.status(404).json({ message: 'Item not found in closet' });
+        }
+        res.status(200).json(closetItem);
+    } catch (error) {
+        console.error('Error updating closet item:', error);
+        res.status(500).json({ message: 'Error updating closet item' });
     }
 };
 
@@ -44,5 +68,6 @@ const getClosetItems = async (req, res) => {
 module.exports = {
     addItemToCloset,
     removeItemFromCloset,
-    getClosetItems
+    getClosetItems,
+    updateClosetItem,
 };

@@ -1,6 +1,6 @@
 # MeriCloset API
 
-This is the Express API for [MeriCloset](https://github.com/saadamir1/mericloset), a multi-brand fashion shop. It stores the catalog, accounts, closet, and orders. Search and For You run in a Python sidecar on port **3010**.
+This is the Express API for [MeriCloset](https://github.com/saadamir1/mericloset), a closet across brands. It stores the catalog, accounts, closet notes, and brand store links. Search and For You run in a Python sidecar on port **3010**.
 
 Shop repo: [saadamir1/mericloset](https://github.com/saadamir1/mericloset)
 
@@ -8,9 +8,11 @@ Shop repo: [saadamir1/mericloset](https://github.com/saadamir1/mericloset)
 
 Give the shop one backend for three jobs:
 
-1. Run a normal fashion store: products, brands, Stripe, cash on delivery.
-2. Remember the shopper: login, wishlist, closet, views, favourites.
+1. Hold a multi-brand catalog: products, brands, brand website links.
+2. Remember the shopper: login, wishlist, closet, notes, views, favourites.
 3. Help them choose: ask-search, For You, similar pieces, outfits, and Milo chat.
+
+Purchase stays on the brand store. Stripe code remains in the repo for a later plan, and is not the shopper checkout.
 
 ## Theme of the product
 
@@ -21,8 +23,8 @@ The catalog is occasion and everyday wear: lawn, festive, western, office, footw
 **Store**
 - JWT auth for shoppers, brands, and admins
 - Products, categories, brands, image upload, catalog sheet upload
-- Favorites, tracking, closet, feedback, reviews
-- Stripe checkout and cash-on-delivery orders
+- Favorites, tracking, closet items and notes, feedback, reviews
+- Brand `website` links so the shop can open the official store
 
 **Intelligence**
 
@@ -38,7 +40,7 @@ Gemini is optional for Milo and outfit notes. If the key is missing, the API sti
 
 ## Stack
 
-Node.js · Express · MongoDB · JWT · Stripe · Python · sentence-transformers · scikit-learn
+Node.js · Express · MongoDB · JWT · Python · sentence-transformers · scikit-learn
 
 ## Run locally
 
