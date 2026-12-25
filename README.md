@@ -1,6 +1,6 @@
 # MeriCloset API
 
-This is the Express API for [MeriCloset](https://github.com/saadamir1/mericloset), an AI-assisted closet across brands. It stores the catalog, accounts, closet notes, and brand store links. Ask search, For You, similar pieces, and outfits run as AI jobs in a Python sidecar on port **3010**.
+This is the Express API for [MeriCloset](https://github.com/saadamir1/mericloset), an AI-assisted closet across brands. It stores the catalog, accounts, closet notes, and brand store links. The recommendation module — Ask search, For You, similar pieces, and outfits — runs as AI jobs in a Python sidecar on port **3010**.
 
 Shop repo: [saadamir1/mericloset](https://github.com/saadamir1/mericloset)
 
@@ -10,7 +10,7 @@ Give the shop one backend for three jobs:
 
 1. Hold a multi-brand catalog: products, brands, brand website links.
 2. Remember the shopper: login, wishlist, closet, notes, views, favourites.
-3. Help them choose with AI: ask-search, For You, similar pieces, outfits, and Milo chat.
+3. Help them choose with the recommendation module: ask-search, For You, similar pieces, outfits, and Milo chat.
 
 Purchase stays on the brand store. Stripe code remains in the repo for a later plan, and is not the shopper checkout.
 
@@ -27,14 +27,17 @@ The catalog is occasion and everyday wear: lawn, festive, western, office, footw
 - Adding the same piece twice keeps one closet row
 - Brand `website` links so the shop can open the official store
 
-**AI intelligence**
+**Recommendation module**
+
+This is the live recommender. The shop For You page calls `/intelligence/for-you`.
 
 | Job | How it works |
 |---|---|
 | Ask search | Reads occasion, colour, and budget. Mixes keyword search with MiniLM meaning match. `shaadi` maps to wedding. |
-| For You | Content match, collaborative filtering, and a trained Gradient Boosting ranker. Then diversifies the list. |
+| For You | Two-stage rank: MiniLM content match and collaborative filtering, then a trained Gradient Boosting ranker. Then diversifies the list. Style-quiz fields can steer a cold start. |
 | Similar pieces | MiniLM nearest items, with a same-category lift. |
 | Outfit / look | Complete the look, outfit builder, cheaper dupes, short explain notes |
+| Product-page hybrid | Complete the look first calls `/products/:id/recommendations-hybrid`, then `/intelligence/complete-the-look` if that fails. |
 | Fallback | If the sidecar is down, a hybrid ranker still answers. |
 
 Gemini is optional for Milo and outfit notes. If the key is missing, the API still replies with heuristics.
@@ -75,7 +78,7 @@ npm run ml
 npm start
 ```
 
-Keep `npm run ml` in a second terminal. It loads MiniLM on CPU. `npm run ml:train` writes the local ranker file.
+Keep `npm run ml` in a second terminal. It loads MiniLM on CPU. `npm run ml:train` writes the local ranker file. `npm run ml:rank-eval` scores that ranker.
 
 Health: [http://localhost:3000/health](http://localhost:3000/health)  
 `ok` is true when Mongo is connected. `ml` is `ready` when the sidecar is up.
@@ -89,7 +92,7 @@ Demo logins, password `Demo123!`:
 - `sara@demo.mericloset.local` — festive
 - `admin@demo.mericloset.local`
 
-## AI intelligence API
+## Recommendation API
 
 | Method | Path |
 |---|---|

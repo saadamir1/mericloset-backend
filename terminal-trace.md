@@ -27,3 +27,4 @@
 - Closet PATCH notes live after API restart on 3001. Seed brand websites. No new install.
 - README pass 3: closet-item routes, drop checkout from shop route list. API 3001 left running.
 - README pass 4: AI-assisted closet wording. No install. API 3001 left running.
+- README pass 5: recommendation module wording. No install. API 3001 left running.
