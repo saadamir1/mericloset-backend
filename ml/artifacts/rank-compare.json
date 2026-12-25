@@ -1,0 +1,196 @@
+{
+  "users": 30,
+  "k": 5,
+  "protocol": "leave-one-out, full remaining catalog, GBDT trained on other users only",
+  "methods": {
+    "popularity": {
+      "recall_at_5": 0.2,
+      "ndcg_at_5": 0.1179,
+      "coverage_at_5": 0.3333,
+      "slices": {
+        "festive": {
+          "ndcg_at_5": 0.1105,
+          "n": 7
+        },
+        "lawn": {
+          "ndcg_at_5": 0.2517,
+          "n": 7
+        },
+        "office": {
+          "ndcg_at_5": 0.0,
+          "n": 5
+        },
+        "western": {
+          "ndcg_at_5": 0.1667,
+          "n": 6
+        },
+        "winter": {
+          "ndcg_at_5": 0.0,
+          "n": 5
+        }
+      }
+    },
+    "minilm": {
+      "recall_at_5": 0.7,
+      "ndcg_at_5": 0.4888,
+      "coverage_at_5": 0.875,
+      "slices": {
+        "festive": {
+          "ndcg_at_5": 0.5615,
+          "n": 7
+        },
+        "lawn": {
+          "ndcg_at_5": 0.3758,
+          "n": 7
+        },
+        "office": {
+          "ndcg_at_5": 0.3861,
+          "n": 5
+        },
+        "western": {
+          "ndcg_at_5": 0.7133,
+          "n": 6
+        },
+        "winter": {
+          "ndcg_at_5": 0.3786,
+          "n": 5
+        }
+      }
+    },
+    "item_cf": {
+      "recall_at_5": 0.9667,
+      "ndcg_at_5": 0.6706,
+      "coverage_at_5": 1.0,
+      "slices": {
+        "festive": {
+          "ndcg_at_5": 0.6649,
+          "n": 7
+        },
+        "lawn": {
+          "ndcg_at_5": 0.5748,
+          "n": 7
+        },
+        "office": {
+          "ndcg_at_5": 0.7786,
+          "n": 5
+        },
+        "western": {
+          "ndcg_at_5": 0.754,
+          "n": 6
+        },
+        "winter": {
+          "ndcg_at_5": 0.6047,
+          "n": 5
+        }
+      }
+    },
+    "gbdt_loo": {
+      "recall_at_5": 0.9667,
+      "ndcg_at_5": 0.8147,
+      "coverage_at_5": 1.0,
+      "slices": {
+        "festive": {
+          "ndcg_at_5": 0.9473,
+          "n": 7
+        },
+        "lawn": {
+          "ndcg_at_5": 0.8044,
+          "n": 7
+        },
+        "office": {
+          "ndcg_at_5": 0.7786,
+          "n": 5
+        },
+        "western": {
+          "ndcg_at_5": 0.7321,
+          "n": 6
+        },
+        "winter": {
+          "ndcg_at_5": 0.7786,
+          "n": 5
+        }
+      }
+    },
+    "als": {
+      "recall_at_5": 0.2333,
+      "ndcg_at_5": 0.1693,
+      "coverage_at_5": 1.0,
+      "slices": {
+        "festive": {
+          "ndcg_at_5": 0.3472,
+          "n": 7
+        },
+        "lawn": {
+          "ndcg_at_5": 0.0901,
+          "n": 7
+        },
+        "office": {
+          "ndcg_at_5": 0.1262,
+          "n": 5
+        },
+        "western": {
+          "ndcg_at_5": 0.1667,
+          "n": 6
+        },
+        "winter": {
+          "ndcg_at_5": 0.0774,
+          "n": 5
+        }
+      }
+    },
+    "bpr": {
+      "recall_at_5": 0.9667,
+      "ndcg_at_5": 0.6884,
+      "coverage_at_5": 1.0,
+      "slices": {
+        "festive": {
+          "ndcg_at_5": 0.7364,
+          "n": 7
+        },
+        "lawn": {
+          "ndcg_at_5": 0.7078,
+          "n": 7
+        },
+        "office": {
+          "ndcg_at_5": 0.5262,
+          "n": 5
+        },
+        "western": {
+          "ndcg_at_5": 0.7133,
+          "n": 6
+        },
+        "winter": {
+          "ndcg_at_5": 0.7262,
+          "n": 5
+        }
+      }
+    },
+    "als_minilm": {
+      "recall_at_5": 0.2667,
+      "ndcg_at_5": 0.1708,
+      "coverage_at_5": 0.9583,
+      "slices": {
+        "festive": {
+          "ndcg_at_5": 0.3758,
+          "n": 7
+        },
+        "lawn": {
+          "ndcg_at_5": 0.0714,
+          "n": 7
+        },
+        "office": {
+          "ndcg_at_5": 0.0861,
+          "n": 5
+        },
+        "western": {
+          "ndcg_at_5": 0.1052,
+          "n": 6
+        },
+        "winter": {
+          "ndcg_at_5": 0.1861,
+          "n": 5
+        }
+      }
+    }
+  }
+}

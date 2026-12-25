@@ -163,36 +163,53 @@ async function seedDemo({ quiet = false } = {}) {
   });
 
   const byTitle = Object.fromEntries(products.map((p) => [p.title, p]));
+  const extraShoppers = [
+    ['hana', 'lawn', ['Sage embroidered lawn kurta', 'Mint lawn dupatta set', 'Ivory chikankari lawn suit', 'Black lawn with white border']],
+    ['zain', 'western', ['Everyday black tee', 'Ink blue denim jacket', 'Olive cargo trousers', 'Woven tote bag', 'Tan leather loafers']],
+    ['maha', 'festive', ['Gold tissue festive kurta', 'Maroon festive angrakha', 'Pearl drop earrings', 'Crimson velvet shawl']],
+    ['bilal', 'winter', ['Chocolate khaddar kurta', 'Navy office cotton kurta', 'Charcoal waistcoat', 'Beige linen kurta']],
+    ['iqra', 'lawn', ['Printed lawn 3-piece teal', 'Sky blue cambric suit', 'Sage embroidered lawn kurta', 'Blush formal straight pants']],
+    ['danish', 'western', ['Everyday black tee', 'White oversized shirt', 'Ink blue denim jacket', 'Olive cargo trousers']],
+    ['laiba', 'festive', ['Emerald mehndi lehenga kurti', 'Gold khussa pair', 'Pearl drop earrings', 'Gold tissue festive kurta']],
+  ];
+  const clusterUsers = [];
+  for (const [name, style, titles] of extraShoppers) {
+    const user = await upsertUser({
+      email: `${name}@demo.mericloset.local`,
+      password: 'Demo123!',
+      role: 'user',
+      firstName: name[0].toUpperCase() + name.slice(1),
+      lastName: 'Demo',
+      prefs: { style },
+    });
+    clusterUsers.push([user, titles]);
+  }
+
   const views = [
-    [nia, 'Sage embroidered lawn kurta'],
-    [nia, 'Ivory chikankari lawn suit'],
-    [nia, 'Printed lawn 3-piece teal'],
-    [nia, 'Mint lawn dupatta set'],
-    [sara, 'Sage embroidered lawn kurta'],
-    [sara, 'Ivory chikankari lawn suit'],
-    [sara, 'Maroon festive angrakha'],
-    [sara, 'Emerald mehndi lehenga kurti'],
-    [sara, 'Gold tissue festive kurta'],
-    [omar, 'Navy office cotton kurta'],
-    [omar, 'Beige linen kurta'],
-    [omar, 'Everyday black tee'],
-    [omar, 'Tan leather loafers'],
-    [omar, 'Charcoal waistcoat'],
+    [nia, ['Sage embroidered lawn kurta', 'Ivory chikankari lawn suit', 'Printed lawn 3-piece teal', 'Mint lawn dupatta set', 'Sky blue cambric suit']],
+    [sara, ['Maroon festive angrakha', 'Emerald mehndi lehenga kurti', 'Gold tissue festive kurta', 'Crimson velvet shawl', 'Pearl drop earrings', 'Gold khussa pair']],
+    [omar, ['Navy office cotton kurta', 'Beige linen kurta', 'Tan leather loafers', 'Charcoal waistcoat', 'White oversized shirt']],
+    ...clusterUsers,
   ];
 
-  for (const [user, title] of views) {
-    const product = byTitle[title];
-    await Tracking.findOneAndUpdate(
-      { user: user._id, product: product._id },
-      {
-        user: user._id,
-        product: product._id,
-        viewedAt: new Date(),
-        actions: [{ actionType: 'viewed', timestamp: new Date() }],
-        device: 'web',
-      },
-      { upsert: true, new: true },
-    );
+  const seedUserIds = views.map(([user]) => user._id);
+  await Tracking.deleteMany({ user: { $in: seedUserIds } });
+
+  for (const [user, titles] of views) {
+    for (const title of titles) {
+      const product = byTitle[title];
+      await Tracking.findOneAndUpdate(
+        { user: user._id, product: product._id },
+        {
+          user: user._id,
+          product: product._id,
+          viewedAt: new Date(),
+          actions: [{ actionType: 'viewed', timestamp: new Date() }],
+          device: 'web',
+        },
+        { upsert: true, new: true },
+      );
+    }
   }
 
   await Favorite.findOneAndUpdate(
@@ -215,7 +232,7 @@ async function seedDemo({ quiet = false } = {}) {
   }
 
   if (!quiet) {
-    console.log(`Seeded ${products.length} products and demo users nia/omar/sara (password Demo123!).`);
+    console.log(`Seeded ${products.length} products and demo shoppers nia/omar/sara plus taste-cluster users (password Demo123!).`);
   }
   return { products: products.length, niaId: String(nia._id) };
 }

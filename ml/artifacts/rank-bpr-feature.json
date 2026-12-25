@@ -1,0 +1,9 @@
+{
+  "trial": "gbdt_plus_bpr_feature",
+  "users": 30,
+  "k": 5,
+  "recall_at_5": 0.9667,
+  "ndcg_at_5": 0.7813,
+  "coverage_at_5": 1.0,
+  "baseline_gbdt_ndcg_at_5": 0.8147
+}

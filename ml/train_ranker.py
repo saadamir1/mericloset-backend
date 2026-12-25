@@ -11,37 +11,16 @@ from sklearn.ensemble import GradientBoostingClassifier
 from sklearn.metrics import roc_auc_score
 
 from engine import ART, FEATURE_NAMES, MlEngine, feature_row, load_json, user_vector
+from taste_log import demo_users, interactions_from_users as taste_interactions
 
 ROOT = Path(__file__).resolve().parent
 
-# Taste clusters. Labels are implicit likes, not future leakage from the ranker.
-USERS = {
-    "nia": ["Sage embroidered lawn kurta", "Ivory chikankari lawn suit", "Printed lawn 3-piece teal", "Mint lawn dupatta set", "Sky blue cambric suit"],
-    "sara": ["Maroon festive angrakha", "Emerald mehndi lehenga kurti", "Gold tissue festive kurta", "Crimson velvet shawl", "Pearl drop earrings", "Gold khussa pair"],
-    "omar": ["Navy office cotton kurta", "Beige linen kurta", "Tan leather loafers", "Charcoal waistcoat", "White oversized shirt"],
-    "hana": ["Sage embroidered lawn kurta", "Mint lawn dupatta set", "Ivory chikankari lawn suit", "Black lawn with white border"],
-    "zain": ["Everyday black tee", "Ink blue denim jacket", "Olive cargo trousers", "Woven tote bag", "Tan leather loafers"],
-    "maha": ["Gold tissue festive kurta", "Maroon festive angrakha", "Pearl drop earrings", "Crimson velvet shawl"],
-    "bilal": ["Chocolate khaddar kurta", "Navy office cotton kurta", "Charcoal waistcoat", "Beige linen kurta"],
-    "iqra": ["Printed lawn 3-piece teal", "Sky blue cambric suit", "Sage embroidered lawn kurta", "Blush formal straight pants"],
-    "danish": ["Everyday black tee", "White oversized shirt", "Ink blue denim jacket", "Olive cargo trousers"],
-    "laiba": ["Emerald mehndi lehenga kurti", "Gold khussa pair", "Pearl drop earrings", "Gold tissue festive kurta"],
-}
-
+USERS = demo_users()
 HOLD_OUT = {"laiba", "danish", "iqra"}
 
 
-def title_map(products):
-    return {p["title"]: p for p in products}
-
-
 def interactions_from_users(products):
-    by_title = title_map(products)
-    rows = []
-    for user, titles in USERS.items():
-        for i, title in enumerate(titles):
-            rows.append({"user": user, "id": by_title[title]["id"], "weight": 3 if i == 0 else 1})
-    return rows
+    return taste_interactions(products, USERS)
 
 
 def build_xy(engine: MlEngine, users, interactions):

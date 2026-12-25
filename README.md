@@ -71,7 +71,8 @@ Demo logins: `nia@demo.mericloset.local` / `omar@...` / `sara@...` / `admin@...`
 
 - No CLIP visual retrieval — catalog photos in the demo are colour cards
 - Search gold set is 12 queries on this 24-item catalog
-- Ranker holdout is 3 taste-cluster users, not a public click log
+- Ranker trains on a 30-shopper demo taste log. Holdout is 3 of those users, not a public click log
+- ALS and BPR were tried on the same leave-one-out split and lost to the current GBDT ranker on this 24-item catalog
 - Gemini is optional; heuristics still answer if the key is missing
 
 ## About this project

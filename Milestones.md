@@ -4,3 +4,5 @@
 2. 2026-09 — Heuristic intelligence engine + Gemini optional
 3. 2026-12-24 — Hybrid ranker, eval, demo seed, health/JWT/sort/admin fixes. Seeded eval: hybrid Recall@5 0.67 vs popularity 0.33
 4. 2026-12-24 — MiniLM + trained GBDT sidecar on :3010. Search gold hit@5 1.00. Ranker holdout Recall@5 0.67 vs popularity 0.00
+5. 2026-12-25 — Atlas host gone. Local MongoDB 7 started on 27017. Backend 3001 + ML 3010 live again.
+6. 2026-12-25 — Recsys industry check. ALS/BPR/pairwise tried and rejected. GBDT retrained on 30 demo shoppers. Live seed now has taste-cluster views.

@@ -13,3 +13,12 @@
 - Similar for Gold khussa now starts with Tan leather loafers after same-category lift.
 - Gemini invalid key no longer retries 3 models; outfit returns in under 1s with heuristic note.
 - `npm test` 4 passed. Backend 3001 + ML 3010 left running.
+
+## 2026-12-25
+
+- Atlas SRV host no longer exists in DNS. Started local mongod on 27017 with data on D:.
+- Backend started with local Mongo URI on port 3001. Seeded 24 products. `/health` db connected, ml ready.
+- Search shaadi → Gold khussa. For You source trained-ranker. Similar khussa → Tan leather loafers.
+- Rank compare: `python ml/eval_rank.py` with uni-portfolio venv. Caches on D:.
+- Retrain: `python ml/train_ranker.py`. Search eval unchanged. `npm test` 4 passed.
+- Reseed local Mongo. Restart ML 3010. Browser: nia For You first item Black lawn with white border. Ask shaadi → Gold khussa.

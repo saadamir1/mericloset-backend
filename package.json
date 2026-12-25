@@ -11,6 +11,7 @@
     "ml": "python ml/serve.py",
     "ml:train": "python ml/train_ranker.py",
     "ml:eval": "python ml/eval_search.py",
+    "ml:rank-eval": "python ml/eval_rank.py",
     "test": "node --test tests/*.test.js"
   },
   "author": "",
