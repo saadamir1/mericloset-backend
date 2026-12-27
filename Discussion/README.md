@@ -30,3 +30,5 @@ Notes stay here. Do not delete earlier thoughts.
 
 - Live Ask search swapped to BGE-base + SPLADE. Meaning queries got much better. Keyword first-place is a bit weaker. For You and similar stay MiniLM.
 - GitHub repo description updated from MiniLM search to BGE-base + SPLADE.
+- Saad asked if Roman Urdu swap can be dynamic. Live code still maps shaadi/shadi to wedding. A bigger list is still a list. A multilingual model is the open path, and it is not tested here yet.
+- Closed the Roman Urdu chapter with a translator, not a longer word list. Marian rewrite and a noisy open dictionary were rejected. Live path: detect Roman Urdu, translate with hasyarshad/roman-urdu-translator, search original + English. Roman hit@5 0.83 → 1.00. English gold stayed the same.

@@ -47,6 +47,7 @@ class Handler(BaseHTTPRequestHandler):
                 "models": [
                     "BAAI/bge-base-en-v1.5",
                     "naver/splade-cocondenser-ensembledistil",
+                    "hasyarshad/roman-urdu-translator",
                     "sentence-transformers/all-MiniLM-L6-v2",
                     "sklearn.GradientBoostingClassifier",
                 ],
@@ -111,6 +112,7 @@ def main():
     os.environ.setdefault("HUGGINGFACE_HUB_CACHE", r"D:\MYAPPS\caches\huggingface\hub")
     os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
     print("Loading BGE-base + SPLADE search, MiniLM For You, trained ranker on CPU...")
+    print("Roman Urdu translator loads on the first Roman Ask query.")
     ENGINE.load_models()
     ENGINE.set_catalog(catalog_fallback())
     httpd = ThreadingHTTPServer((HOST, PORT), Handler)

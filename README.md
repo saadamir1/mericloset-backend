@@ -33,7 +33,7 @@ This is the live recommender. The shop For You page calls `/api/v1/intelligence/
 
 | Job | How it works |
 |---|---|
-| Ask search | Reads occasion, colour, and budget. Mixes BGE-base meaning match with SPLADE keyword search. `shaadi` maps to wedding. |
+| Ask search | Reads occasion, colour, and budget. Mixes BGE-base meaning match with SPLADE keyword search. Roman Urdu queries are translated to English, then searched with the original words. `shaadi` still maps to wedding. |
 | For You | Two-stage rank: MiniLM content match and collaborative filtering, then a trained Gradient Boosting ranker. Then diversifies the list. Style-quiz fields can steer a cold start. |
 | Similar pieces | MiniLM nearest items, with a same-category lift. |
 | Outfit / look | Complete the look, outfit builder, cheaper dupes, short explain notes |

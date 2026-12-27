@@ -22,3 +22,5 @@
 20. 2026-12-26 — Live 24 retest. Old pair still best on keyword rank. BGE-base + SPLADE wins meaning queries. Live search stays.
 21. 2026-12-27 — Live Ask search swapped to BGE-base + SPLADE. Meaning queries much better. For You and similar stay MiniLM.
 22. 2026-12-27 — GitHub repo description now names BGE-base + SPLADE search.
+23. 2026-12-27 — Roman Urdu swap is still a short hardcoded list. Dynamic path not built. Multilingual test not run.
+24. 2026-12-27 — Roman Urdu Ask now translates, then searches. Frozen Roman gold hit@5 1.00. English gold unchanged.

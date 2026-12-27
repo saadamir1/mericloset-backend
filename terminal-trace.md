@@ -49,3 +49,4 @@
 - Health: API ml ready, ML products 24. `bridal feet` → Gold khussa. `footwear for a shaadi` → Gold khussa. Search ~360 ms after cached index.
 - Innovo 3000 / 5173 left running. Not committed.
 - GitHub description updated with `gh repo edit` as saadamir1. No code push.
+- Roman Urdu trials: Marian rejected (`shaadi` → martyr). Open dictionary noisy. hasyarshad translator + concat original won. Weights on `D:\MYAPPS\caches\hf-local\hasyarshad-src\export`. Restarted ML 3010 with uni-portfolio venv. Live Roman hit@5 1.00. Shop `dulhan ke joote` → Gold khussa. English gold unchanged. npm test 4 passed. 5174/3001/3010/27017 and Innovo 5173/3000 left up. Not committed.

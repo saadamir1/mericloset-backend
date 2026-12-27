@@ -3,6 +3,7 @@
 Models:
 - BAAI/bge-base-en-v1.5                   Ask search dense retrieval
 - naver/splade-cocondenser-ensembledistil Ask search sparse retrieval
+- hasyarshad/roman-urdu-translator        Roman Urdu Ask queries → English
 - sentence-transformers/all-MiniLM-L6-v2  similar pieces + For You
 - sklearn GradientBoostingClassifier      trained personal ranker
 """
@@ -18,6 +19,8 @@ import joblib
 import numpy as np
 import torch
 from sklearn.ensemble import GradientBoostingClassifier
+
+from roman_nmt.query import understand_query
 
 ROOT = Path(__file__).resolve().parent
 ART = ROOT / "artifacts"
@@ -399,8 +402,9 @@ class MlEngine:
         self.index.build(clean, self.encode, self.encode_search_docs, self.encode_splade)
 
     def search(self, query: str, limit: int = 12, profile: dict | None = None) -> dict:
-        parsed = parse_query(query)
-        expanded = expand_query(query)
+        understood, roman_meta = understand_query(query)
+        parsed = parse_query(understood)
+        expanded = expand_query(understood)
         pool = hard_filter(self.index.products, parsed)
         pool_ids = {str(p.get("id") or p.get("_id")) for p in pool}
         q_vec = self.encode_search_query([expanded])[0]
@@ -439,14 +443,17 @@ class MlEngine:
         for pid, score in reranked[:limit]:
             items.append({"id": pid, "score": round(score, 4), "product": self.index.by_id[pid]})
         return {
-            "algorithm": "parse+splade+bge+rrf",
+            "algorithm": "roman-nmt+parse+splade+bge+rrf",
             "models": {
                 "retriever": BGE_MODEL,
                 "sparse": SPLADE_MODEL,
+                "roman_urdu": "hasyarshad/roman-urdu-translator",
                 "ranker": "sklearn.GradientBoostingClassifier",
             },
             "parsed": parsed,
             "expanded_query": expanded,
+            "roman_urdu": roman_meta.get("roman_urdu"),
+            "translated_query": roman_meta.get("translated_query"),
             "items": items,
         }
 
