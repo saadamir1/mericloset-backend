@@ -28,3 +28,4 @@
 26. 2026-12-27 — Stripe Checkout branded MeriCloset for Featured listing pay.
 27. 2026-12-27 — API README now explains the Stripe webhook in one line.
 28. 2026-12-27 — API README webhook copy trimmed. Path stays in the billing table.
+29. 2026-12-27 — API README names BeautifulSoup for the separate product scrape.

@@ -54,3 +54,4 @@
 - Billing polish: restarted API 3001. Latest Checkout session branding_settings display_name MeriCloset, button #0d9488. Browser Stripe page title MeriCloset sandbox. API 3001 left up. Not committed.
 - README: webhook line clarified. Stripe added to stack.
 - README trim: dropped webhook teaching sentence. Billing table still lists the webhook path.
+- README: BeautifulSoup named for the separate product scrape.

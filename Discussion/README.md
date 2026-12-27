@@ -36,3 +36,4 @@ Notes stay here. Do not delete earlier thoughts.
 - Checkout sessions now send MeriCloset branding: cream background, teal button, Inter.
 - API README now says the webhook is Stripe calling our API after pay. Stripe is named in the stack.
 - Webhook teaching line dropped from the Store bullet. Path stays in the billing table. Stripe stays in the stack.
+- API README now names BeautifulSoup for the separate product scrape. No product-count claim.

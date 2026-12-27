@@ -8,7 +8,7 @@ Shop repo: [saadamir1/mericloset](https://github.com/saadamir1/mericloset)
 
 Give the shop one backend for three jobs:
 
-1. Hold a multi-brand catalog: products, brands, brand website links.
+1. Hold a multi-brand catalog: products, brands, brand website links. Product scrape used BeautifulSoup.
 2. Remember the shopper: login, wishlist, closet, notes, views, favourites.
 3. Help them choose with the recommendation module: ask-search, For You, similar pieces, outfits, and Milo chat.
 
@@ -45,7 +45,7 @@ Gemini is optional for Milo and outfit notes. If the key is missing, the API sti
 
 ## Stack
 
-Node.js · Express · MongoDB · JWT · Stripe · Python · sentence-transformers · scikit-learn
+Node.js · Express · MongoDB · JWT · Stripe · Python · BeautifulSoup · sentence-transformers · scikit-learn
 
 ## Run locally
 
