@@ -58,6 +58,27 @@ function writeSvg(file, row) {
   fs.writeFileSync(file, buildSvg(row));
 }
 
+async function upsertBrandUser({ email, password, brandSlug }) {
+  const brand = await Brand.findOne({ slug: brandSlug });
+  if (!brand) return null;
+  const passwordHash = await bcrypt.hash(password, 10);
+  let user = await User.findOne({ email, role: 'brand' });
+  if (!user) {
+    user = await User.create({
+      username: email.split('@')[0],
+      email,
+      passwordHash,
+      role: 'brand',
+      brandProfile: brand._id,
+    });
+  } else {
+    user.passwordHash = passwordHash;
+    user.brandProfile = brand._id;
+    await user.save();
+  }
+  return user;
+}
+
 async function upsertUser({ email, password, role, firstName, lastName, prefs }) {
   let user = await User.findOne({ email, role });
   const passwordHash = await bcrypt.hash(password, 10);
@@ -151,6 +172,11 @@ async function seedDemo({ quiet = false } = {}) {
     firstName: 'Admin',
     lastName: 'Demo',
   });
+  await upsertBrandUser({
+    email: 'khaadi@demo.mericloset.local',
+    password: 'Demo123!',
+    brandSlug: 'khaadi',
+  });
 
   const byTitle = Object.fromEntries(products.map((p) => [p.title, p]));
   const extraShoppers = [
@@ -222,7 +248,7 @@ async function seedDemo({ quiet = false } = {}) {
   }
 
   if (!quiet) {
-    console.log(`Seeded ${products.length} products and demo shoppers nia/omar/sara plus taste-cluster users (password Demo123!).`);
+    console.log(`Seeded ${products.length} products and demo shoppers nia/omar/sara plus taste-cluster users (password Demo123!). Brand login: khaadi@demo.mericloset.local`);
   }
   return { products: products.length, niaId: String(nia._id) };
 }

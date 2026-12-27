@@ -24,3 +24,5 @@
 22. 2026-12-27 — GitHub repo description now names BGE-base + SPLADE search.
 23. 2026-12-27 — Roman Urdu swap is still a short hardcoded list. Dynamic path not built. Multilingual test not run.
 24. 2026-12-27 — Roman Urdu Ask now translates, then searches. Frozen Roman gold hit@5 1.00. English gold unchanged.
+25. 2026-12-27 — Brand Stripe billing: Checkout, confirm, webhook, Featured products. Test mode.
+26. 2026-12-27 — Stripe Checkout branded MeriCloset for Featured listing pay.

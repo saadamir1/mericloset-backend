@@ -38,6 +38,17 @@ const createProduct = async (req, res) => {
   }
 };
 
+const getFeaturedProducts = async (req, res) => {
+  try {
+    const { listFeaturedProducts } = require('../services/brandBilling');
+    const products = await listFeaturedProducts(Number(req.query.limit) || 8);
+    res.status(200).json({ count: products.length, results: products });
+  } catch (error) {
+    console.error('Error fetching featured products:', error.message);
+    res.status(500).json({ message: 'Error fetching featured products' });
+  }
+};
+
 // GET ALL (with brand prioritization and no pagination if brandID is passed)
 const getAllProducts = async (req, res) => {
   const {
@@ -424,6 +435,7 @@ const getHybridRecommendations = async (req, res) => {
 module.exports = {
   createProduct,
   getAllProducts,
+  getFeaturedProducts,
   getProductById,
   updateProduct,
   deleteProduct,

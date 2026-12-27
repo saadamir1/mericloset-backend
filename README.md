@@ -12,7 +12,7 @@ Give the shop one backend for three jobs:
 2. Remember the shopper: login, wishlist, closet, notes, views, favourites.
 3. Help them choose with the recommendation module: ask-search, For You, similar pieces, outfits, and Milo chat.
 
-Purchase stays on the brand store. Stripe code remains in the repo for a later plan, and is not the shopper checkout.
+Purchase stays on the brand store. Brands can pay with Stripe Checkout to feature a piece for 7 days. Shopper checkout stays off.
 
 ## Theme of the product
 
@@ -26,6 +26,7 @@ The catalog is occasion and everyday wear: lawn, festive, western, office, footw
 - Favorites, tracking, closet items, closet notes, feedback, reviews
 - Adding the same piece twice keeps one closet row
 - Brand `website` links so the shop can open the official store
+- Brand billing: Stripe Checkout, webhook, and confirm. Paid pieces appear on `GET /products/featured`
 
 **Recommendation module**
 
@@ -65,11 +66,13 @@ API_URL=/api/v1
 CONNECTION_STRING=mongodb://localhost:27017/mericloset
 JWT_SECRET=your_jwt_secret
 STRIPE_SECRET_KEY=your_stripe_secret_key
+STRIPE_WEBHOOK_SECRET=your_stripe_webhook_secret
+FRONTEND_URL=http://127.0.0.1:5174
 GEMINI_API_KEY=your_gemini_api_key
 ML_URL=http://127.0.0.1:3010
 ```
 
-`STRIPE_SECRET_KEY` is unused for the shopper path. Purchase happens on the brand store.
+`STRIPE_SECRET_KEY` is for brand Featured billing, in Stripe test mode. Shoppers still buy on the brand store. Point the webhook at `/api/v1/billing/webhook`.
 
 ```bash
 npm test
@@ -91,6 +94,7 @@ Demo logins, password `Demo123!`:
 - `omar@demo.mericloset.local` — menswear
 - `sara@demo.mericloset.local` — festive
 - `admin@demo.mericloset.local`
+- Brand: `khaadi@demo.mericloset.local` — login as seller
 
 ## Recommendation API
 
@@ -114,15 +118,22 @@ Other shop routes live under `/api/v1/users`, `/products`, `/brands`, `/closets`
 | `PATCH` | `/api/v1/closet-items/:closetId/items/:itemId` | Save a closet note |
 | `DELETE` | `/api/v1/closet-items/:closetId/items/:itemId` | Remove a piece |
 | `GET` | `/api/v1/closet-items/:closetId/items` | List closet pieces |
+| `GET` | `/api/v1/billing/plan` | Featured listing price and days |
+| `GET` | `/api/v1/billing/me` | Brand billing summary |
+| `POST` | `/api/v1/billing/checkout` | Create a Stripe Checkout session for one owned piece |
+| `POST` | `/api/v1/billing/confirm` | Confirm a paid session and feature the piece |
+| `POST` | `/api/v1/billing/webhook` | Stripe webhook for `checkout.session.completed` |
+| `GET` | `/api/v1/products/featured` | Live Featured pieces |
 
 ## Limits
 
 - No visual image search. Demo catalog photos are colour cards.
-- Search checks use 12 queries on this 24-item catalog.
+- Search checks use 12 gold queries.
 - The ranker trains on a 30-shopper demo log. Holdout is 3 of those users.
 - Gemini stays optional.
 - Demo brand `website` values are official store homes. Demo pieces have no product-page URL.
 - The old Heroku API host currently returns 404. Local run is the working path.
+- Brand billing is Stripe test mode. Live Stripe merchant signup is not available in Pakistan.
 
 ## About
 

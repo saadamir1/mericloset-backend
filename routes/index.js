@@ -17,6 +17,7 @@ const stripeRoutes = require('./stripeRoutes');
 const feedbackRoutes = require('./feedbackRoutes'); 
 const feedbackProductsRoutes = require('./feedbackProductsRoutes'); 
 const intelligenceRoutes = require('./intelligenceRoutes');
+const billingRoutes = require('./billingRoutes');
 
 const router = express.Router();
 
@@ -29,6 +30,7 @@ router.use('/closet-items', closetItemRoutes);
 router.use('/tracking', trackingRoutes);
 router.use('/recommendations', recommendationRoutes);
 router.use('/intelligence', intelligenceRoutes);
+router.use('/billing', billingRoutes);
 router.use('/categories', categoryRoutes);
 router.use('/admin', adminRoutes);
 router.use('/upload', uploadRoutes);

@@ -24,6 +24,8 @@ const productSchema = new mongoose.Schema({
 
     tags: [{ type: String }], // Product tags for content-based filtering
     popularityIndex: { type: Number, default: 0 }, // Useful for collaborative filtering
+    featuredUntil: { type: Date, default: null },
+    featuredPlan: { type: String, default: '' },
 
 }, { timestamps: true });
 
@@ -31,6 +33,7 @@ const productSchema = new mongoose.Schema({
 productSchema.index({ productId: 1, brand: 1 }, { unique: true });
 productSchema.index({ category: 1, price: 1 });
 productSchema.index({ title: 'text', tags: 'text' });
+productSchema.index({ featuredUntil: 1 });
 
 // Virtual field to create 'id' based on '_id'
 productSchema.virtual('id').get(function () {

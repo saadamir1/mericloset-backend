@@ -17,6 +17,7 @@ const authJwt = require('./helpers/jwt');
 const errorhandler = require('./helpers/error-handler');
 const stripeRoutes = require('./routes/stripeRoutes');
 const cashOrderRoutes = require('./routes/cashOrderRoutes');
+const billingWebhook = require('./routes/billingWebhook');
 const { connectDatabase } = require('./db');
 const { seedIfEmpty } = require('./scripts/seedDemo');
 const { mlHealth } = require('./services/mlClient');
@@ -26,6 +27,7 @@ const api = process.env.API_URL || '/api/v1';
 const PORT = process.env.PORT || 3000;
 
 app.use(cors());
+app.post(`${api}/billing/webhook`, express.raw({ type: 'application/json' }), billingWebhook);
 app.use(bodyParser.json());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
