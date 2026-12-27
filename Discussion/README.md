@@ -15,3 +15,18 @@ Notes stay here. Do not delete earlier thoughts.
 - README pass 5: name the recommendation module. Two-stage For You ranker, style quiz, similar, look, dupes, hybrid fallback.
 - README pass 6: Complete the look wording in plain language. Note old Heroku host 404.
 - Shop Complete the look now calls the look route first. Old hybrid route stays as backup.
+
+## 26 Dec 2026
+
+- Retriever trial: FashionCLIP, CLIP, BGE, SPLADE vs MiniLM + BM25 on 24 products. No candidate beat the live hybrid. Keep MiniLM + BM25.
+- Live catalog is 24. Resume “500+ scraped” is not in this repo. Old dump not found. Do not scrape more just for that number.
+- Retest: keyword queries hid the gap. On meaning queries, live MiniLM + BM25 is weak. No live swap yet. Atlas DNS name does not exist.
+- H&M 2,000-item text test: old MiniLM + BM25 beat FashionCLIP + SPLADE. Keep live search. Do not put this H&M count on the resume.
+- H&M 50k text test: old pair still won keyword search. Meaning queries missed for both. No live swap.
+- Overnight combo search on the same 50k: BGE-base + SPLADE beat MiniLM + BM25 on keyword. Meaning still almost empty. Live search not swapped.
+- Live 24 retest: old pair still best on keyword rank. BGE-base + SPLADE wins meaning queries. No live swap.
+
+## 27 Dec 2026
+
+- Live Ask search swapped to BGE-base + SPLADE. Meaning queries got much better. Keyword first-place is a bit weaker. For You and similar stay MiniLM.
+- GitHub repo description updated from MiniLM search to BGE-base + SPLADE.

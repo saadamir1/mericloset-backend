@@ -45,8 +45,10 @@ class Handler(BaseHTTPRequestHandler):
                 "products": len(ENGINE.index.products),
                 "ranker": ENGINE.ranker is not None,
                 "models": [
+                    "BAAI/bge-base-en-v1.5",
+                    "naver/splade-cocondenser-ensembledistil",
                     "sentence-transformers/all-MiniLM-L6-v2",
-                "sklearn.GradientBoostingClassifier",
+                    "sklearn.GradientBoostingClassifier",
                 ],
             })
             return
@@ -66,6 +68,11 @@ class Handler(BaseHTTPRequestHandler):
             body = self._read()
             if path == "/index":
                 products = body.get("products") or catalog_fallback()
+                incoming = [str(p.get("id") or p.get("_id")) for p in products]
+                current = [str(p.get("id") or p.get("_id")) for p in ENGINE.index.products]
+                if incoming and incoming == current and ENGINE.index.search_embeddings is not None:
+                    self._send(200, {"ok": True, "products": len(ENGINE.index.products), "cached": True})
+                    return
                 ENGINE.set_catalog(products)
                 self._send(200, {"ok": True, "products": len(ENGINE.index.products)})
                 return
@@ -103,7 +110,7 @@ def main():
     os.environ.setdefault("HF_HOME", r"D:\MYAPPS\caches\huggingface")
     os.environ.setdefault("HUGGINGFACE_HUB_CACHE", r"D:\MYAPPS\caches\huggingface\hub")
     os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
-    print("Loading MiniLM + trained ranker on CPU...")
+    print("Loading BGE-base + SPLADE search, MiniLM For You, trained ranker on CPU...")
     ENGINE.load_models()
     ENGINE.set_catalog(catalog_fallback())
     httpd = ThreadingHTTPServer((HOST, PORT), Handler)

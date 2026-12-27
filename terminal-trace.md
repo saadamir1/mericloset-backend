@@ -30,3 +30,22 @@
 - README pass 5: recommendation module wording. No install. API 3001 left running.
 - README pass 6: Heroku host 404. Local API 3001 still the working path. No install.
 - README: Complete the look now documents look-list first. No API code change. Local 3001 left running.
+
+## 2026-12-26
+
+- Catalog count check: API `count` 24, ML health `products` 24, Mongo 24. Heroku products 404.
+- Retriever trial: `python ml/experiments/eval_retrievers.py` with uni-portfolio venv. HF cache on D:. First GPU run OOM on 4 GB with two copies; reran on CPU. Scores in `ml/artifacts/retriever-trial.json`. Live MiniLM+BM25 kept. No new live install. API 3001 + ML 3010 left running.
+- Retest: `python ml/experiments/eval_retrievers_v2.py` on CPU. Scores in `ml/artifacts/retriever-trial-v2.json`. Atlas DNS `mericloset.cvzzz.mongodb.net` does not exist. Live search `cold season eastern top` missed Chocolate khaddar in top 5. API 3001 + ML 3010 left running.
+- H&M sample: downloaded `articles.csv` to `D:\MYAPPS\caches\hm-fashion\`. Ran `python ml/experiments/eval_hm_sample.py` on GPU. Scores in `ml/artifacts/retriever-trial-hm.json`. Live search unchanged. API 3001 + ML 3010 left running.
+- Restarted mongod 27017, ML 3010, API 3001, shop 5174 after they were down.
+- 50k H&M: `HM_SAMPLE_N=50000 python ml/experiments/eval_hm_sample.py`. MiniLM CPU + FashionCLIP GPU in parallel, then SPLADE. Cache `D:\MYAPPS\caches\hm-fashion\emb\50000\`. Scores in `ml/artifacts/retriever-trial-hm-50000.json`.
+- Overnight combo search: `python ml/experiments/eval_hm_combos.py` with uni-portfolio venv. HF cache on D:. Scores in `ml/artifacts/retriever-trial-hm-50000-combos.json`. Marqo FashionCLIP failed to load. Live search unchanged. API 3001 + ML 3010 + shop 5174 left running.
+- Live 24 winner retest: `python ml/experiments/eval_live24_winners.py`. Scores in `ml/artifacts/retriever-trial-live24-winners.json`. Live search unchanged.
+
+## 2026-12-27
+
+- Live search swap: `ml/engine.py` Ask path is BGE-base + SPLADE. MiniLM kept for similar / For You. `/index` skips rebuild when ids match.
+- Restarted mongod 27017, ML 3010 with uni-portfolio venv, API 3001, shop 5174. HF cache on D:.
+- Health: API ml ready, ML products 24. `bridal feet` → Gold khussa. `footwear for a shaadi` → Gold khussa. Search ~360 ms after cached index.
+- Innovo 3000 / 5173 left running. Not committed.
+- GitHub description updated with `gh repo edit` as saadamir1. No code push.

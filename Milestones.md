@@ -14,3 +14,11 @@
 12. 2026-12-25 — README names the recommendation module: two-stage For You, style quiz, similar, look, dupes, fallback.
 13. 2026-12-25 — README check: Complete the look plain wording. Old Heroku API 404.
 14. 2026-12-25 — README: Complete the look uses the look list first; old hybrid is backup.
+15. 2026-12-26 — Retriever trial on the 24-item catalog. FashionCLIP, CLIP, BGE, and SPLADE did not beat MiniLM + BM25. Live search stays. Catalog count is 24. Resume 500+ scrape is not in this repo.
+16. 2026-12-26 — Retest with meaning queries. Live MiniLM + BM25 fails when the query words are not in the product text. No live swap yet. Atlas hostname does not resolve, so 500 is not verified.
+17. 2026-12-26 — H&M text sample of 2,000. Old MiniLM + BM25 beat FashionCLIP + SPLADE. Live search stays. This test is not a resume number.
+18. 2026-12-26 — H&M 50k text test. Old pair still beat FashionCLIP + SPLADE. Meaning queries missed for both. Live search stays.
+19. 2026-12-26 — Other 50k combos tested. BGE-base + SPLADE won keyword. Meaning still almost empty. Live search not swapped.
+20. 2026-12-26 — Live 24 retest. Old pair still best on keyword rank. BGE-base + SPLADE wins meaning queries. Live search stays.
+21. 2026-12-27 — Live Ask search swapped to BGE-base + SPLADE. Meaning queries much better. For You and similar stay MiniLM.
+22. 2026-12-27 — GitHub repo description now names BGE-base + SPLADE search.

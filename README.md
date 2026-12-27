@@ -33,7 +33,7 @@ This is the live recommender. The shop For You page calls `/api/v1/intelligence/
 
 | Job | How it works |
 |---|---|
-| Ask search | Reads occasion, colour, and budget. Mixes keyword search with MiniLM meaning match. `shaadi` maps to wedding. |
+| Ask search | Reads occasion, colour, and budget. Mixes BGE-base meaning match with SPLADE keyword search. `shaadi` maps to wedding. |
 | For You | Two-stage rank: MiniLM content match and collaborative filtering, then a trained Gradient Boosting ranker. Then diversifies the list. Style-quiz fields can steer a cold start. |
 | Similar pieces | MiniLM nearest items, with a same-category lift. |
 | Outfit / look | Complete the look, outfit builder, cheaper dupes, short explain notes |
@@ -78,7 +78,7 @@ npm run ml
 npm start
 ```
 
-Keep `npm run ml` in a second terminal. It loads MiniLM on CPU. `npm run ml:train` writes the local ranker file. `npm run ml:rank-eval` scores that ranker.
+Keep `npm run ml` in a second terminal. It loads BGE-base + SPLADE for Ask search, and MiniLM for similar pieces and For You, on CPU. `npm run ml:train` writes the local ranker file. `npm run ml:rank-eval` scores that ranker.
 
 Health: [http://localhost:3000/health](http://localhost:3000/health)  
 `ok` is true when Mongo is connected. `ml` is `ready` when the sidecar is up.

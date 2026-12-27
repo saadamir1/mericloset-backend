@@ -1,7 +1,9 @@
 """MeriCloset ML engine.
 
 Models:
-- sentence-transformers/all-MiniLM-L6-v2  dense retrieval
+- BAAI/bge-base-en-v1.5                   Ask search dense retrieval
+- naver/splade-cocondenser-ensembledistil Ask search sparse retrieval
+- sentence-transformers/all-MiniLM-L6-v2  similar pieces + For You
 - sklearn GradientBoostingClassifier      trained personal ranker
 """
 from __future__ import annotations
@@ -14,11 +16,17 @@ from pathlib import Path
 
 import joblib
 import numpy as np
+import torch
 from sklearn.ensemble import GradientBoostingClassifier
 
 ROOT = Path(__file__).resolve().parent
 ART = ROOT / "artifacts"
 ART.mkdir(exist_ok=True)
+
+MINILM_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+BGE_MODEL = "BAAI/bge-base-en-v1.5"
+SPLADE_MODEL = "naver/splade-cocondenser-ensembledistil"
+BGE_QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 
 COLOR_WORDS = {
     "black": ["black", "charcoal"],
@@ -107,20 +115,48 @@ def cosine(a: np.ndarray, b: np.ndarray) -> float:
     return float(np.dot(a, b) / (na * nb))
 
 
+class SpladeEncoder:
+    def __init__(self, model_id: str):
+        from transformers import AutoModelForMaskedLM, AutoTokenizer
+
+        self.tokenizer = AutoTokenizer.from_pretrained(model_id)
+        self.model = AutoModelForMaskedLM.from_pretrained(model_id)
+        self.model.eval()
+
+    def encode(self, texts: list[str]) -> np.ndarray:
+        rows = []
+        with torch.no_grad():
+            for i in range(0, len(texts), 8):
+                batch = texts[i : i + 8]
+                tokens = self.tokenizer(
+                    batch, return_tensors="pt", truncation=True, max_length=128, padding=True
+                )
+                logits = self.model(**tokens).logits
+                weights = torch.log1p(torch.relu(logits))
+                mask = tokens["attention_mask"].unsqueeze(-1)
+                vec = torch.max(weights * mask, dim=1).values
+                rows.append(vec.cpu().numpy())
+        return np.vstack(rows).astype(np.float32)
+
+
 class CatalogIndex:
     def __init__(self):
         self.products: list[dict] = []
         self.by_id: dict[str, dict] = {}
         self.texts: list[str] = []
         self.embeddings: np.ndarray | None = None
+        self.search_embeddings: np.ndarray | None = None
+        self.splade_docs: np.ndarray | None = None
         self.df: dict[str, int] = {}
         self.doc_tokens: list[list[str]] = []
 
-    def build(self, products: list[dict], encode_fn):
+    def build(self, products: list[dict], encode_fn, encode_search_fn, encode_splade_fn):
         self.products = products
         self.by_id = {str(p.get("id") or p.get("_id")): p for p in products}
         self.texts = [product_text(p) for p in products]
         self.embeddings = np.asarray(encode_fn(self.texts), dtype=np.float32)
+        self.search_embeddings = np.asarray(encode_search_fn(self.texts), dtype=np.float32)
+        self.splade_docs = np.asarray(encode_splade_fn(self.texts), dtype=np.float32)
         self.doc_tokens = [tokenize(t) for t in self.texts]
         df: dict[str, int] = {}
         for toks in self.doc_tokens:
@@ -157,6 +193,18 @@ class CatalogIndex:
             scores.append((str(p.get("id") or p.get("_id")), cosine(query_vec, self.embeddings[i])))
         scores.sort(key=lambda x: x[1], reverse=True)
         return scores
+
+    def dense_search(self, query_vec: np.ndarray) -> list[tuple[str, float]]:
+        scores = []
+        for i, p in enumerate(self.products):
+            scores.append((str(p.get("id") or p.get("_id")), cosine(query_vec, self.search_embeddings[i])))
+        scores.sort(key=lambda x: x[1], reverse=True)
+        return scores
+
+    def splade(self, query_vec: np.ndarray) -> list[tuple[str, float]]:
+        scores = self.splade_docs @ query_vec
+        order = np.argsort(-scores)
+        return [(str(self.products[i].get("id") or self.products[i].get("_id")), float(scores[i])) for i in order]
 
 
 def rrf(lists: list[list[str]], k: int = 60) -> list[tuple[str, float]]:
@@ -305,6 +353,8 @@ def feature_row(index: CatalogIndex, product: dict, history: list[dict], profile
 class MlEngine:
     def __init__(self):
         self.bi = None
+        self.search_bi = None
+        self.splade = None
         self.ce = None
         self.ranker = None
         self.index = CatalogIndex()
@@ -315,7 +365,9 @@ class MlEngine:
         os.environ.setdefault("HUGGINGFACE_HUB_CACHE", r"D:\MYAPPS\caches\huggingface\hub")
         from sentence_transformers import SentenceTransformer
 
-        self.bi = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2", device="cpu")
+        self.bi = SentenceTransformer(MINILM_MODEL, device="cpu")
+        self.search_bi = SentenceTransformer(BGE_MODEL, device="cpu")
+        self.splade = SpladeEncoder(SPLADE_MODEL)
         ranker_path = ART / "ranker.joblib"
         if ranker_path.exists():
             self.ranker = joblib.load(ranker_path)
@@ -323,6 +375,16 @@ class MlEngine:
 
     def encode(self, texts: list[str]) -> np.ndarray:
         return np.asarray(self.bi.encode(texts, normalize_embeddings=True, show_progress_bar=False))
+
+    def encode_search_docs(self, texts: list[str]) -> np.ndarray:
+        return np.asarray(self.search_bi.encode(texts, normalize_embeddings=True, show_progress_bar=False))
+
+    def encode_search_query(self, texts: list[str]) -> np.ndarray:
+        payload = [BGE_QUERY_PREFIX + t for t in texts]
+        return np.asarray(self.search_bi.encode(payload, normalize_embeddings=True, show_progress_bar=False))
+
+    def encode_splade(self, texts: list[str]) -> np.ndarray:
+        return self.splade.encode(texts)
 
     def set_catalog(self, products: list[dict]):
         clean = []
@@ -334,16 +396,17 @@ class MlEngine:
             elif not isinstance(p.get("category"), str):
                 row["category"] = str(p.get("category") or "")
             clean.append(row)
-        self.index.build(clean, self.encode)
+        self.index.build(clean, self.encode, self.encode_search_docs, self.encode_splade)
 
     def search(self, query: str, limit: int = 12, profile: dict | None = None) -> dict:
         parsed = parse_query(query)
         expanded = expand_query(query)
         pool = hard_filter(self.index.products, parsed)
         pool_ids = {str(p.get("id") or p.get("_id")) for p in pool}
-        q_vec = self.encode([expanded])[0]
-        dense = [(i, s) for i, s in self.index.dense(q_vec) if i in pool_ids]
-        sparse = [(i, s) for i, s in self.index.bm25(expanded) if i in pool_ids]
+        q_vec = self.encode_search_query([expanded])[0]
+        dense = [(i, s) for i, s in self.index.dense_search(q_vec) if i in pool_ids]
+        q_splade = self.encode_splade([expanded])[0]
+        sparse = [(i, s) for i, s in self.index.splade(q_splade) if i in pool_ids]
         fused = rrf([[i for i, _ in dense], [i for i, _ in sparse]])
         reranked = []
         hint_cats = {
@@ -376,9 +439,10 @@ class MlEngine:
         for pid, score in reranked[:limit]:
             items.append({"id": pid, "score": round(score, 4), "product": self.index.by_id[pid]})
         return {
-            "algorithm": "parse+bm25+minilm+rrf",
+            "algorithm": "parse+splade+bge+rrf",
             "models": {
-                "retriever": "sentence-transformers/all-MiniLM-L6-v2",
+                "retriever": BGE_MODEL,
+                "sparse": SPLADE_MODEL,
                 "ranker": "sklearn.GradientBoostingClassifier",
             },
             "parsed": parsed,
@@ -505,7 +569,7 @@ class MlEngine:
             if len(look) >= limit + 1:
                 break
         return {
-            "algorithm": "minilm+category-spread",
+            "algorithm": "bge-splade+category-spread",
             "occasion": occasion,
             "products": look,
             "anchor": seed.get("title"),
