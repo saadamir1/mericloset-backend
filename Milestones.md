@@ -26,3 +26,5 @@
 24. 2026-12-27 — Roman Urdu Ask now translates, then searches. Frozen Roman gold hit@5 1.00. English gold unchanged.
 25. 2026-12-27 — Brand Stripe billing: Checkout, confirm, webhook, Featured products. Test mode.
 26. 2026-12-27 — Stripe Checkout branded MeriCloset for Featured listing pay.
+27. 2026-12-27 — API README now explains the Stripe webhook in one line.
+28. 2026-12-27 — API README webhook copy trimmed. Path stays in the billing table.

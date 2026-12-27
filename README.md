@@ -45,7 +45,7 @@ Gemini is optional for Milo and outfit notes. If the key is missing, the API sti
 
 ## Stack
 
-Node.js · Express · MongoDB · JWT · Python · sentence-transformers · scikit-learn
+Node.js · Express · MongoDB · JWT · Stripe · Python · sentence-transformers · scikit-learn
 
 ## Run locally
 

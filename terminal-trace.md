@@ -52,3 +52,5 @@
 - Roman Urdu trials: Marian rejected (`shaadi` → martyr). Open dictionary noisy. hasyarshad translator + concat original won. Weights on `D:\MYAPPS\caches\hf-local\hasyarshad-src\export`. Restarted ML 3010 with uni-portfolio venv. Live Roman hit@5 1.00. Shop `dulhan ke joote` → Gold khussa. English gold unchanged. npm test 4 passed. 5174/3001/3010/27017 and Innovo 5173/3000 left up. Not committed.
 - Brand billing: `npm test` 6 passed. Restarted API 3001 after freeing the old listener. Checkout session host `checkout.stripe.com`. Shopper and foreign-piece checkout returned 403. Test pay featured Blush formal straight pants until 2027-01-03. API 3001 left up. Not committed.
 - Billing polish: restarted API 3001. Latest Checkout session branding_settings display_name MeriCloset, button #0d9488. Browser Stripe page title MeriCloset sandbox. API 3001 left up. Not committed.
+- README: webhook line clarified. Stripe added to stack.
+- README trim: dropped webhook teaching sentence. Billing table still lists the webhook path.

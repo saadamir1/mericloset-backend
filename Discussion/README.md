@@ -34,3 +34,5 @@ Notes stay here. Do not delete earlier thoughts.
 - Closed the Roman Urdu chapter with a translator, not a longer word list. Marian rewrite and a noisy open dictionary were rejected. Live path: detect Roman Urdu, translate with hasyarshad/roman-urdu-translator, search original + English. Roman hit@5 0.83 → 1.00. English gold stayed the same.
 - Brand billing added: Stripe Checkout for Featured listing. Shopper checkout stays unused. Test payment featured one Khaadi piece.
 - Checkout sessions now send MeriCloset branding: cream background, teal button, Inter.
+- API README now says the webhook is Stripe calling our API after pay. Stripe is named in the stack.
+- Webhook teaching line dropped from the Store bullet. Path stays in the billing table. Stripe stays in the stack.
